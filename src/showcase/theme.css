@@ -23,6 +23,7 @@
   --danger: #9a3b2e;
   --pos: #2f6b4a;
   --dim: rgba(15, 20, 25, 0.5);
+  --heat-l: 86%;
 
   background: var(--bg);
   color: var(--fg);
@@ -50,6 +51,7 @@
   --danger: #e0806f;
   --pos: #6bbf95;
   --dim: rgba(0, 0, 0, 0.62);
+  --heat-l: 30%;
 }
 .dsp *, .dsp *::before, .dsp *::after { box-sizing: border-box; }
 .dsp button { font: inherit; cursor: pointer; }
@@ -170,3 +172,8 @@
 .dsp tr.cursor-pointer:hover > td { background-color: var(--raised2); }
 .dsp input[type='checkbox'] { accent-color: var(--accent); }
 .dsp .fixed .bg-white { border: 1px solid var(--fg); border-top-width: 3px; }
+
+/* Application view (SVP): reading column plus a details rail */
+.d-appview { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 0; }
+.d-appview > * { min-width: 0; }
+@media (max-width: 900px) { .d-appview { grid-template-columns: 1fr; } }

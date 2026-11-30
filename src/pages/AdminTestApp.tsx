@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ThemeProvider, ThemeToggle } from '../showcase/Theme'
 import { fetchCandidates } from '../lib/candidates'
@@ -11,6 +11,7 @@ import { TestRcMembersTab } from './admin-test/TestRcMembersTab'
 import { TestApplicationsTab } from './admin-test/TestApplicationsTab'
 import { TestRankingsTab } from './admin-test/TestRankingsTab'
 import { TestHolisticTab } from './admin-test/TestHolisticTab'
+import { ApplicationView } from './admin-test/ApplicationView'
 import { useRcData } from '../lib/useRcData'
 
 type Tab = 'candidates' | 'submitters' | 'comments' | 'applications' | 'rc' | 'rankings' | 'holistic'
@@ -27,8 +28,20 @@ export function AdminTestApp() {
   const [comments, setComments] = useState<DemoComment[]>([])
   const [loading, setLoading] = useState(true)
   const rc = useRcData()
-  const [focusApp, setFocusApp] = useState<string | null>(null)
-  const clearFocus = useCallback(() => setFocusApp(null), [])
+  // An open application, plus the tab and scroll position to return to.
+  const [viewing, setViewing] = useState<{ id: string; back: Tab; scroll: number } | null>(null)
+
+  function openApplication(id: string, back: Tab) {
+    setViewing({ id, back, scroll: window.scrollY })
+  }
+  function closeApplication() {
+    if (!viewing) return
+    const { back, scroll } = viewing
+    setTab(back)
+    setViewing(null)
+    setTimeout(() => window.scrollTo(0, scroll), 60)
+  }
+  const viewedApp = viewing ? rc.data.applications.find((a) => a.id === viewing.id) : undefined
 
   useEffect(() => {
     fetchCandidates('demo').then((c) => {
@@ -58,7 +71,14 @@ export function AdminTestApp() {
         </div>
         <nav className="d-tabs" aria-label="Sections">
           {tabs.map(([key, label]) => (
-            <button key={key} className={`d-tab${tab === key ? ' active' : ''}`} onClick={() => setTab(key)}>
+            <button
+              key={key}
+              className={`d-tab${tab === key && !viewing ? ' active' : ''}`}
+              onClick={() => {
+                setViewing(null)
+                setTab(key)
+              }}
+            >
               {label}
             </button>
           ))}
@@ -75,6 +95,14 @@ export function AdminTestApp() {
       <main className="d-page">
         {loading ? (
           <p className="d-faint">Loading…</p>
+        ) : viewing && viewedApp ? (
+          <ApplicationView
+            app={viewedApp}
+            data={rc.data}
+            candidates={candidates}
+            backLabel={tabs.find(([k]) => k === viewing.back)?.[1] ?? 'list'}
+            onBack={closeApplication}
+          />
         ) : (
           <>
             {tab === 'candidates' && (
@@ -86,17 +114,14 @@ export function AdminTestApp() {
             {(tab === 'applications' || tab === 'rc' || tab === 'rankings') && rc.error && (
               <p style={{ color: 'var(--danger)', border: '1px solid var(--danger)', padding: '8px 12px', marginBottom: 16 }}>{rc.error}</p>
             )}
-            {tab === 'applications' && <TestApplicationsTab data={rc.data} reload={rc.reload} candidates={candidates} focusId={focusApp} onFocused={clearFocus} />}
+            {tab === 'applications' && <TestApplicationsTab data={rc.data} reload={rc.reload} candidates={candidates} onOpen={(id) => openApplication(id, 'applications')} />}
             {tab === 'rc' && <TestRcMembersTab data={rc.data} reload={rc.reload} />}
             {tab === 'rankings' && (
               <TestRankingsTab
                 data={rc.data}
                 candidates={candidates}
                 reload={rc.reload}
-                onOpenApplication={(id) => {
-                  setFocusApp(id)
-                  setTab('applications')
-                }}
+                onOpenApplication={(id) => openApplication(id, 'rankings')}
               />
             )}
             {tab === 'holistic' && <TestHolisticTab candidates={candidates} rc={rc.data} reloadRc={rc.reload} />}

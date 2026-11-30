@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { mapRows } from '../../lib/rcImport'
 import type { Candidate } from '../../lib/types'
 import { seedApplicationsFromCandidates } from '../../lib/showcaseSeed'
@@ -21,12 +21,10 @@ interface Props {
   data: RcData
   reload: () => Promise<void>
   candidates: Candidate[]
-  /** Application to open and scroll to (e.g. from App Rankings). */
-  focusId?: string | null
-  onFocused?: () => void
+  onOpen: (applicationId: string) => void
 }
 
-export function TestApplicationsTab({ data, reload, candidates, focusId, onFocused }: Props) {
+export function TestApplicationsTab({ data, reload, candidates, onOpen }: Props) {
   const match = useMemo(() => matchApplications(candidates, data.applications), [candidates, data.applications])
   const matchedTo = useMemo(() => {
     const m = new Map<string, Candidate>()
@@ -39,19 +37,6 @@ export function TestApplicationsTab({ data, reload, candidates, focusId, onFocus
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
   const [showImport, setShowImport] = useState(false)
-  const [expanded, setExpanded] = useState<string | null>(null)
-
-  useEffect(() => {
-    if (!focusId) return
-    setExpanded(focusId)
-    setQuery('')
-    // Wait a frame so the row exists before scrolling to it.
-    const t = setTimeout(() => {
-      document.getElementById(`app-row-${focusId}`)?.scrollIntoView({ block: 'center', behavior: 'smooth' })
-      onFocused?.()
-    }, 50)
-    return () => clearTimeout(t)
-  }, [focusId, onFocused])
   const [query, setQuery] = useState('')
 
   async function run(fn: () => Promise<string | void>) {
@@ -138,8 +123,7 @@ export function TestApplicationsTab({ data, reload, candidates, focusId, onFocus
                 busy={busy}
                 candidates={candidates}
                 matched={matchedTo.get(a.id) ?? null}
-                open={expanded === a.id}
-                onToggle={() => setExpanded(expanded === a.id ? null : a.id)}
+                onOpen={() => onOpen(a.id)}
                 onChange={(fn) => run(fn)}
               />
             ))}
@@ -171,8 +155,7 @@ function AppRow({
   busy,
   candidates,
   matched,
-  open,
-  onToggle,
+  onOpen,
   onChange,
 }: {
   app: RcApplication
@@ -180,8 +163,7 @@ function AppRow({
   busy: boolean
   candidates: Candidate[]
   matched: Candidate | null
-  open: boolean
-  onToggle: () => void
+  onOpen: () => void
   onChange: (fn: () => Promise<string | void>) => void
 }) {
   const assigned = data.assignments.filter((a) => a.application_id === app.id)
@@ -254,7 +236,7 @@ function AppRow({
         </td>
         <td className="px-4 py-2 text-zinc-600 whitespace-nowrap">{scored}/{assigned.length}</td>
         <td className="px-4 py-2 whitespace-nowrap">
-          <button onClick={onToggle} className="text-indigo-600 font-medium text-xs mr-3">{open ? 'Hide' : 'View'}</button>
+          <button onClick={onOpen} className="text-indigo-600 font-medium text-xs mr-3">View</button>
           <button
             onClick={() => confirm(`Delete application ${app.code}?`) && onChange(() => removeApplication(app.id))}
             className="text-red-500 text-xs"
@@ -263,38 +245,7 @@ function AppRow({
           </button>
         </td>
       </tr>
-      {open && (
-        <tr className="border-b border-zinc-100 bg-zinc-50">
-          <td colSpan={5} className="px-4 py-3">
-            <ApplicationAnswers app={app} />
-          </td>
-        </tr>
-      )}
     </>
-  )
-}
-
-function ApplicationAnswers({ app }: { app: RcApplication }) {
-  const items: [string, string | null][] = [
-    ['Year in school', app.year_in_school],
-    ['Intended graduation', app.grad_date],
-    ['Relevant major', app.major],
-    ['Involvements', app.involvements],
-    ['Communities / groups', app.q_communities],
-    ['Personal or professional goal', app.q_goal],
-    ['Why DSP', app.q_why],
-    ['GPA', app.gpa],
-    ['Rushed prior?', app.rushed_prior],
-  ]
-  return (
-    <dl className="grid gap-3 md:grid-cols-2 text-sm">
-      {items.map(([label, value]) => (
-        <div key={label}>
-          <dt className="text-xs font-medium text-zinc-500">{label}</dt>
-          <dd className="text-zinc-800 whitespace-pre-wrap">{value || '—'}</dd>
-        </div>
-      ))}
-    </dl>
   )
 }
 
