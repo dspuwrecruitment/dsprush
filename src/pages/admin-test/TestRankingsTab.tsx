@@ -53,18 +53,18 @@ export function TestRankingsTab({
       <div className="overflow-x-auto rounded-lg border border-zinc-200 bg-white">
         <table className="w-full text-sm whitespace-nowrap">
           <thead>
-            <tr className="border-b border-zinc-200 text-left text-zinc-500">
+            <tr className="border-b border-zinc-200 text-center text-zinc-500">
               <th className="px-3 py-2.5 font-medium w-10">#</th>
               <th className="px-3 py-2.5 font-medium">Name</th>
               <th className="px-3 py-2.5 font-medium">Grad Date</th>
-              <th className="px-3 py-2.5 font-medium text-right">Score 1</th>
-              <th className="px-3 py-2.5 font-medium text-right">Score 2</th>
-              <th className="px-3 py-2.5 font-medium text-right">Score 3</th>
-              <th className="px-3 py-2.5 font-medium text-right">APP</th>
+              <th className="px-3 py-2.5 font-medium text-center">Score 1</th>
+              <th className="px-3 py-2.5 font-medium text-center">Score 2</th>
+              <th className="px-3 py-2.5 font-medium text-center">Score 3</th>
+              <th className="px-3 py-2.5 font-medium text-center">APP</th>
               <th className="px-3 py-2.5 font-medium">Rushed Prior?</th>
-              <th className="px-3 py-2.5 font-medium text-right">GPA</th>
+              <th className="px-3 py-2.5 font-medium text-center">GPA</th>
               <th className="px-3 py-2.5 font-medium">Major</th>
-              <th className="px-3 py-2.5 font-medium text-right"># Reviews</th>
+              <th className="px-3 py-2.5 font-medium text-center"># Reviews</th>
               <th className="px-3 py-2.5" />
             </tr>
           </thead>
@@ -86,9 +86,9 @@ export function TestRankingsTab({
                     ))}
                     <Score v={r.average} bold />
                     <td className="px-3 py-2 text-zinc-600">{a.rushed_prior ?? '—'}</td>
-                    <td className="px-3 py-2 text-right text-zinc-600">{a.gpa ?? '—'}</td>
+                    <td className="px-3 py-2 text-center text-zinc-600">{a.gpa ?? '—'}</td>
                     <td className="px-3 py-2 text-zinc-600">{a.major || '—'}</td>
-                    <td className="px-3 py-2 text-right text-zinc-500">
+                    <td className="px-3 py-2 text-center text-zinc-500">
                       {r.scores.length}/{REVIEWS_PER_APPLICATION}
                     </td>
                     <td className="px-3 py-2">
@@ -105,7 +105,7 @@ export function TestRankingsTab({
                   </tr>
                   {expanded === a.id && (
                     <tr className="border-b border-zinc-100 bg-zinc-50">
-                      <td colSpan={12} className="px-4 py-3">
+                      <td colSpan={12} className="px-4 py-3 text-left">
                         {r.scores.length === 0 ? (
                           <p className="text-sm text-zinc-400">No scores yet.</p>
                         ) : (
@@ -133,7 +133,7 @@ export function TestRankingsTab({
 
 function Score({ v, bold }: { v: number | null; bold?: boolean }) {
   return (
-    <td className={`px-3 py-2 text-right tabular-nums ${bold ? 'font-semibold' : ''} text-zinc-900`} style={{ backgroundColor: heat(v) }}>
+    <td className={`px-3 py-2 text-center tabular-nums ${bold ? 'font-semibold' : ''} text-zinc-900`} style={{ backgroundColor: heat(v) }}>
       {fmt(v)}
     </td>
   )

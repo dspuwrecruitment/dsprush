@@ -110,21 +110,21 @@ export function TestHolisticTab({ candidates, rc, reloadRc }: { candidates: Cand
       <div className="overflow-x-auto rounded-lg border border-zinc-200 bg-white">
         <table className="w-full text-sm whitespace-nowrap">
           <thead>
-            <tr className="border-b border-zinc-200 text-left text-zinc-500">
+            <tr className="border-b border-zinc-200 text-center text-zinc-500">
               <th className="px-3 py-2.5 font-medium">Name</th>
               <th className="px-3 py-2.5 font-medium">Grad Date</th>
-              <th className="px-3 py-2.5 font-medium text-right">Contribution</th>
-              <th className="px-3 py-2.5 font-medium text-right">Collaboration</th>
-              <th className="px-3 py-2.5 font-medium text-right">Answer Quality</th>
-              <th className="px-3 py-2.5 font-medium text-right">Personal</th>
-              <th className="px-3 py-2.5 font-medium text-right">Professional</th>
-              <th className="px-3 py-2.5 font-medium text-right">INTERVIEW</th>
-              <th className="px-3 py-2.5 font-medium text-right">APP</th>
-              <th className="px-3 py-2.5 font-medium text-right">Attendance</th>
+              <th className="px-3 py-2.5 font-medium text-center">Contribution</th>
+              <th className="px-3 py-2.5 font-medium text-center">Collaboration</th>
+              <th className="px-3 py-2.5 font-medium text-center">Answer Quality</th>
+              <th className="px-3 py-2.5 font-medium text-center">Personal</th>
+              <th className="px-3 py-2.5 font-medium text-center">Professional</th>
+              <th className="px-3 py-2.5 font-medium text-center">INTERVIEW</th>
+              <th className="px-3 py-2.5 font-medium text-center">APP</th>
+              <th className="px-3 py-2.5 font-medium text-center">Attendance</th>
               <th className="px-3 py-2.5 font-medium">Rushed Prior?</th>
-              <th className="px-3 py-2.5 font-medium text-right">GPA</th>
+              <th className="px-3 py-2.5 font-medium text-center">GPA</th>
               <th className="px-3 py-2.5 font-medium">Major</th>
-              <th className="px-3 py-2.5 font-medium text-right"># Int.</th>
+              <th className="px-3 py-2.5 font-medium text-center"># Int.</th>
             </tr>
           </thead>
           <tbody>
@@ -140,15 +140,15 @@ export function TestHolisticTab({ candidates, rc, reloadRc }: { candidates: Cand
                   <Score v={s.professional} bold />
                   <Score v={s.overall} bold />
                   <Score v={appScore} />
-                  <td className="px-3 py-2 text-right text-zinc-400">TBD</td>
+                  <td className="px-3 py-2 text-center text-zinc-400">TBD</td>
                   <td className="px-3 py-2 text-zinc-600">{app?.rushed_prior ?? '—'}</td>
-                  <td className="px-3 py-2 text-right text-zinc-600">{app?.gpa ?? '—'}</td>
+                  <td className="px-3 py-2 text-center text-zinc-600">{app?.gpa ?? '—'}</td>
                   <td className="px-3 py-2 text-zinc-600">{c.major || app?.major || '—'}</td>
-                  <td className="px-3 py-2 text-right text-zinc-500">{s.personalCount}P · {s.professionalCount}Pr</td>
+                  <td className="px-3 py-2 text-center text-zinc-500">{s.personalCount}P · {s.professionalCount}Pr</td>
                 </tr>
                 {expanded === c.id && (
                   <tr className="border-b border-zinc-100 bg-zinc-50">
-                    <td colSpan={14} className="px-4 py-3">
+                    <td colSpan={14} className="px-4 py-3 text-left">
                       {mine.length === 0 ? (
                         <p className="text-sm text-zinc-400">No interview feedback yet.</p>
                       ) : (
@@ -184,7 +184,7 @@ export function TestHolisticTab({ candidates, rc, reloadRc }: { candidates: Cand
 
 function Score({ v, bold }: { v: number | null; bold?: boolean }) {
   return (
-    <td className={`px-3 py-2 text-right tabular-nums ${bold ? 'font-semibold' : ''} text-zinc-900`} style={{ backgroundColor: heat(v) }}>
+    <td className={`px-3 py-2 text-center tabular-nums ${bold ? 'font-semibold' : ''} text-zinc-900`} style={{ backgroundColor: heat(v) }}>
       {fmt(v)}
     </td>
   )
