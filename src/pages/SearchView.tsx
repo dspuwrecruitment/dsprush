@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import type { Candidate, ViewList } from '../lib/types'
+import type { Candidate, CandidateFilter, ViewList } from '../lib/types'
+import { gradLabel, majorLabel } from '../lib/classStanding'
 import { fetchCandidates, listLabel } from '../lib/candidates'
 import { CandidateCard } from '../components/CandidateCard'
 import { CandidateModal } from '../components/CandidateModal'
@@ -8,10 +9,12 @@ import { CandidateModal } from '../components/CandidateModal'
 interface SearchViewProps {
   listKey: ViewList
   onSwitchList: () => void
+  filter: CandidateFilter | null
+  onClearFilter: () => void
   onCommentSubmitted: () => void
 }
 
-export function SearchView({ listKey, onSwitchList, onCommentSubmitted }: SearchViewProps) {
+export function SearchView({ listKey, onSwitchList, filter, onClearFilter, onCommentSubmitted }: SearchViewProps) {
   const [candidates, setCandidates] = useState<Candidate[]>([])
   const [loading, setLoading] = useState(true)
   const [query, setQuery] = useState('')
@@ -30,11 +33,14 @@ export function SearchView({ listKey, onSwitchList, onCommentSubmitted }: Search
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
-    if (!q) return candidates
-    return candidates.filter((c) =>
-      `${c.first_name} ${c.last_name}`.toLowerCase().includes(q),
-    )
-  }, [candidates, query])
+    return candidates.filter((c) => {
+      if (filter) {
+        const value = filter.kind === 'grad' ? gradLabel(c) : majorLabel(c)
+        if (!filter.values.includes(value)) return false
+      }
+      return !q || `${c.first_name} ${c.last_name}`.toLowerCase().includes(q)
+    })
+  }, [candidates, query, filter])
 
   return (
     <div className="page-container pt-4 pb-24">
@@ -47,7 +53,7 @@ export function SearchView({ listKey, onSwitchList, onCommentSubmitted }: Search
             </button>
           </div>
           <Link
-            to="/admin"
+            to={listKey === 'demo' ? '/admin-test' : '/admin'}
             className="text-xs font-medium text-zinc-500 border border-zinc-300 rounded-md px-2.5 py-1 hover:bg-zinc-100"
           >
             SVP View
@@ -60,6 +66,15 @@ export function SearchView({ listKey, onSwitchList, onCommentSubmitted }: Search
           placeholder={`Search ${candidates.length || ''} candidates…`}
           className="w-full md:max-w-md rounded-lg border border-zinc-300 bg-white px-3.5 py-2.5 text-base text-zinc-900 outline-none focus:ring-2 focus:ring-indigo-600 focus:border-indigo-600"
         />
+        {filter && (
+          <button
+            onClick={onClearFilter}
+            className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 px-3 py-1 text-xs font-medium"
+          >
+            {filter.kind === 'grad' ? 'Grad' : 'Major'}: {filter.label} · {filtered.length}
+            <span aria-hidden>✕</span>
+          </button>
+        )}
       </div>
 
       {loading && <p className="text-center text-zinc-400 py-12">Loading candidates…</p>}

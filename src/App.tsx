@@ -2,7 +2,8 @@ import { HashRouter, Routes, Route } from 'react-router-dom'
 import { PasswordGate } from './components/PasswordGate'
 import { MainApp } from './pages/MainApp'
 import { AdminApp } from './pages/AdminApp'
-import { APP_PASSWORD, ADMIN_PASSWORD, isAppUnlocked, unlockApp, isAdminUnlocked, unlockAdmin } from './lib/auth'
+import { AdminTestApp } from './pages/AdminTestApp'
+import { APP_PASSWORD, ADMIN_PASSWORD, isAppUnlocked, unlockApp, isAdminUnlocked, unlockAdmin, DEMO_PASSWORD, isDemoUnlocked, unlockDemo } from './lib/auth'
 
 export default function App() {
   return (
@@ -35,6 +36,21 @@ export default function App() {
               onUnlock={unlockAdmin}
             >
               <AdminApp />
+            </PasswordGate>
+          }
+        />
+        <Route
+          path="/admin-test"
+          element={
+            <PasswordGate
+              key="admin-test-gate"
+              title="Test SVP View"
+              subtitle="Test access only"
+              correctPassword={DEMO_PASSWORD}
+              isUnlocked={isDemoUnlocked}
+              onUnlock={unlockDemo}
+            >
+              <AdminTestApp />
             </PasswordGate>
           }
         />

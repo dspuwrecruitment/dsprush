@@ -69,3 +69,11 @@ export interface CommentWithRelations extends Comment {
   candidates: Pick<Candidate, 'id' | 'first_name' | 'last_name'> | null
   submitters: Pick<Submitter, 'id' | 'name'> | null
 }
+
+// Filter handed from the Metrics tab to Search. `values` holds every label the
+// clicked slice covers (more than one for the folded "Other" slice).
+export interface CandidateFilter {
+  kind: 'grad' | 'major'
+  label: string
+  values: string[]
+}

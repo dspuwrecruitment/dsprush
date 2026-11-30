@@ -5,16 +5,24 @@ import { SearchView } from './SearchView'
 import { LeaderboardView } from './LeaderboardView'
 import { MetricsView } from './MetricsView'
 import { ReelsView } from './ReelsView'
-import { CANDIDATE_LISTS, type ViewList } from '../lib/types'
+import { CANDIDATE_LISTS, type CandidateFilter, type ViewList } from '../lib/types'
 import { DEMO_PASSWORD, isDemoUnlocked, unlockDemo } from '../lib/auth'
 
 export function MainApp() {
   const [listKey, setListKey] = useState<ViewList | null>(null)
   const [tab, setTab] = useState<'search' | 'reels' | 'metrics' | 'leaderboard'>('search')
   const [refreshKey, setRefreshKey] = useState(0)
+  const [filter, setFilter] = useState<CandidateFilter | null>(null)
   const [askingDemoPw, setAskingDemoPw] = useState(false)
   const [demoPw, setDemoPw] = useState('')
   const [demoPwError, setDemoPwError] = useState(false)
+
+  // Metrics only counts the main list (or Test), so jump to that list's Search.
+  function openFiltered(f: CandidateFilter) {
+    setFilter(f)
+    if (listKey !== 'demo') setListKey('rush')
+    setTab('search')
+  }
 
   function chooseDemo() {
     if (isDemoUnlocked()) {
@@ -97,7 +105,12 @@ export function MainApp() {
       {tab === 'search' && (
         <SearchView
           listKey={listKey}
-          onSwitchList={() => setListKey(null)}
+          onSwitchList={() => {
+            setFilter(null)
+            setListKey(null)
+          }}
+          filter={filter}
+          onClearFilter={() => setFilter(null)}
           onCommentSubmitted={() => setRefreshKey((k) => k + 1)}
         />
       )}
@@ -106,7 +119,7 @@ export function MainApp() {
           <ReelsView listKey={listKey} onCommentSubmitted={() => setRefreshKey((k) => k + 1)} />
         </div>
       )}
-      {tab === 'metrics' && <MetricsView listKey={listKey} />}
+      {tab === 'metrics' && <MetricsView listKey={listKey} onSelectFilter={openFiltered} />}
       {tab === 'leaderboard' && <LeaderboardView listKey={listKey} refreshKey={refreshKey} />}
       <BottomNav tab={tab} onChange={setTab} />
     </div>

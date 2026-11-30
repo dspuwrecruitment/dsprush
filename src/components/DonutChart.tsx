@@ -4,10 +4,13 @@ import { assignColors } from '../lib/chartColors'
 export interface ChartBucket {
   label: string
   count: number
+  /** Raw labels this bucket covers (several for the folded "Other" slice). */
+  members?: string[]
 }
 
 interface DonutChartProps {
   buckets: ChartBucket[]
+  onSelect?: (bucket: ChartBucket) => void
 }
 
 const SIZE = 200
@@ -19,7 +22,7 @@ const CIRCUMFERENCE = 2 * Math.PI * RADIUS
 const GAP = 3 // visual separation between slices, in the same units as the circumference
 const MIN_VISIBLE_LENGTH = 2.5 // a slice always gets at least this much stroke, so it stays visible and hoverable
 
-export function DonutChart({ buckets }: DonutChartProps) {
+export function DonutChart({ buckets, onSelect }: DonutChartProps) {
   const [active, setActive] = useState<string | null>(null)
   const total = buckets.reduce((s, b) => s + b.count, 0)
   const colors = assignColors(buckets.map((b) => b.label))
@@ -65,6 +68,10 @@ export function DonutChart({ buckets }: DonutChartProps) {
               onMouseLeave={() => setActive(null)}
               onFocus={() => setActive(s.label)}
               onBlur={() => setActive(null)}
+              onClick={() => onSelect?.(s)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') onSelect?.(s)
+              }}
             />
           ))}
         </svg>
@@ -84,7 +91,7 @@ export function DonutChart({ buckets }: DonutChartProps) {
             onMouseLeave={() => setActive(null)}
             onFocus={() => setActive(s.label)}
             onBlur={() => setActive(null)}
-            onClick={() => setActive((prev) => (prev === s.label ? null : s.label))}
+            onClick={() => (onSelect ? onSelect(s) : setActive((prev) => (prev === s.label ? null : s.label)))}
             className={`flex items-center gap-2.5 px-3 py-2 text-left transition-colors ${
               active === s.label ? 'bg-zinc-50' : ''
             }`}
@@ -96,6 +103,7 @@ export function DonutChart({ buckets }: DonutChartProps) {
             <span className="text-xs font-semibold text-zinc-500 shrink-0">
               {s.count} · {s.pct}%
             </span>
+            {onSelect && <span className="text-zinc-300 shrink-0">›</span>}
           </button>
         ))}
       </div>

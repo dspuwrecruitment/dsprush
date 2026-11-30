@@ -9,3 +9,14 @@ export function classStanding(gradYear: number | null, now = new Date()): string
   if (yearsLeft === 2) return 'Sophomore'
   return 'Freshman'
 }
+
+export function gradLabel(c: { grad_quarter: string | null; grad_year: number | null }): string {
+  if (!c.grad_quarter && !c.grad_year) return 'Not set'
+  const base = [c.grad_quarter, c.grad_year].filter(Boolean).join(' ')
+  const standing = classStanding(c.grad_year)
+  return standing ? `${base} (${standing})` : base
+}
+
+export function majorLabel(c: { major: string | null }): string {
+  return c.major?.trim() || 'Not set'
+}
