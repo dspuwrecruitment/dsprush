@@ -17,7 +17,7 @@ function curve(points: [number, number][], v: number): number {
 const HUE: [number, number][] = [[1, 0], [2, 22], [3, 48], [4, 90], [5, 140]]
 // Lightness offset: strong scores sit deeper so 4 and 5 stay distinct. The
 // theme flips the sign in dark mode (--heat-dir) so deeper still means "more".
-const LIGHT: [number, number][] = [[1, -8], [2, -3], [3, 3], [4, -4], [5, -15]]
+const LIGHT: [number, number][] = [[1, -10], [2, -4], [3, 2], [4, -22], [5, -48]]
 
 /** Red-to-green fill for a 1-5 score. Theme variables set base lightness, saturation and direction. */
 export function heat(v: number | null): string | undefined {
@@ -26,4 +26,9 @@ export function heat(v: number | null): string | undefined {
   const hue = Math.round(curve(HUE, x))
   const d = Math.round(curve(LIGHT, x))
   return `hsl(${hue} var(--heat-s, 70%) calc(var(--heat-l, 84%) + ${d}% * var(--heat-dir, 1)))`
+}
+
+/** Text colour for a score cell: white on the deepest greens so it stays readable. */
+export function heatText(v: number | null): string | undefined {
+  return v != null && v >= 4.6 ? '#ffffff' : undefined
 }
