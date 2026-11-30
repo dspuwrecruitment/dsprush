@@ -2,7 +2,7 @@ import { Fragment, useMemo, useState } from 'react'
 import { CutLineInput, CutLineRow, MoveButtons, MoveNoteDialog, OutRow, RestoreButton } from '../../components/MoveNoteDialog'
 import { applyMoves } from '../../lib/rankMoves'
 import { useRankBoard } from '../../lib/useRankBoard'
-import { fmt, heat, heatText } from '../../lib/scoreFormat'
+import { fmt, heat } from '../../lib/scoreFormat'
 import { mockAllScores } from '../../lib/mockScores'
 import { buildRankings, REVIEWS_PER_APPLICATION, type RcData } from '../../lib/rcTest'
 import type { Candidate } from '../../lib/types'
@@ -186,7 +186,7 @@ export function TestRankingsTab({
 
 function Score({ v, bold }: { v: number | null; bold?: boolean }) {
   return (
-    <td className={`px-3 py-2 text-center tabular-nums ${bold ? 'font-semibold' : ''} text-zinc-900`} style={{ backgroundColor: heat(v), color: heatText(v) }}>
+    <td className={`px-3 py-2 text-center tabular-nums ${bold ? 'font-semibold' : ''} text-zinc-900`} style={{ backgroundColor: heat(v) }}>
       {fmt(v)}
     </td>
   )
