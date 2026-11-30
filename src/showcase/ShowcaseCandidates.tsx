@@ -82,8 +82,8 @@ export function ShowcaseCandidates({ onBack }: { onBack: () => void }) {
           <div className="d-grid">
             {shown.map((c) => (
               <button key={c.id} className="d-card" onClick={() => setSelected(c)}>
-                <Avatar c={c} size={56} />
-                <div style={{ marginTop: 8, fontSize: 12, fontWeight: 500, lineHeight: 1.3 }}>
+                <Avatar c={c} size={88} />
+                <div style={{ marginTop: 10, fontSize: 13, fontWeight: 500, lineHeight: 1.3 }}>
                   {c.first_name} {c.last_name}
                 </div>
               </button>
@@ -111,7 +111,7 @@ function Profile({ candidate: c, onClose }: { candidate: Candidate; onClose: () 
         <div style={{ padding: '24px 24px 28px' }}>
           {mode !== 'form' && (
             <div style={{ textAlign: 'center' }}>
-              <Avatar c={c} size={96} />
+              <Avatar c={c} size={132} />
               <h2 style={{ fontSize: 22, fontWeight: 600, marginTop: 16 }}>
                 {c.first_name} {c.last_name}
               </h2>

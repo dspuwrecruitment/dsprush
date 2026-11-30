@@ -63,9 +63,9 @@ export function TestCandidatesTab({ candidates, setCandidates, setComments }: Pr
                   <td className="px-4 py-2 font-medium text-zinc-800">
                     <div className="flex items-center gap-2.5">
                       {photoSrc(c.photo_url, 80) ? (
-                        <img src={photoSrc(c.photo_url, 80) ?? ''} alt="" className="w-8 h-8 object-cover" />
+                        <img src={photoSrc(c.photo_url, 80) ?? ''} alt="" className="w-12 h-12 object-cover d-thumb" />
                       ) : (
-                        <span className="w-8 h-8 inline-flex items-center justify-center border border-zinc-300 bg-zinc-100 text-xs font-mono text-zinc-500">
+                        <span className="w-12 h-12 inline-flex items-center justify-center border border-zinc-300 bg-zinc-100 text-sm font-mono text-zinc-500 d-thumb">
                           {c.first_name[0]}
                           {c.last_name[0]}
                         </span>
