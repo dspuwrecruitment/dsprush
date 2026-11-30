@@ -8,7 +8,7 @@ interface BottomNavProps {
 export function BottomNav({ tab, onChange }: BottomNavProps) {
   return (
     <nav className="fixed bottom-0 inset-x-0 bg-white border-t border-zinc-200 safe-bottom z-30">
-      <div className="max-w-lg mx-auto flex">
+      <div className="mx-auto flex max-w-lg md:max-w-xl">
         <NavButton
           label="Search"
           icon={SearchIcon}

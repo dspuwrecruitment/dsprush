@@ -37,8 +37,8 @@ export function SearchView({ listKey, onSwitchList, onCommentSubmitted }: Search
   }, [candidates, query])
 
   return (
-    <div className="max-w-lg mx-auto px-4 pt-4 pb-24">
-      <div className="sticky top-0 -mx-4 px-4 pt-[env(safe-area-inset-top)] pb-3 bg-zinc-50 border-b border-zinc-200 z-20">
+    <div className="page-container pt-4 pb-24">
+      <div className="sticky top-0 -mx-4 px-4 md:-mx-8 md:px-8 pt-[env(safe-area-inset-top)] pb-3 bg-zinc-50 border-b border-zinc-200 z-20">
         <div className="flex items-center justify-between mb-3">
           <div>
             <h1 className="text-xl font-bold text-zinc-900">DSP Rush</h1>
@@ -58,7 +58,7 @@ export function SearchView({ listKey, onSwitchList, onCommentSubmitted }: Search
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={`Search ${candidates.length || ''} candidates…`}
-          className="w-full rounded-lg border border-zinc-300 bg-white px-3.5 py-2.5 text-base text-zinc-900 outline-none focus:ring-2 focus:ring-indigo-600 focus:border-indigo-600"
+          className="w-full md:max-w-md rounded-lg border border-zinc-300 bg-white px-3.5 py-2.5 text-base text-zinc-900 outline-none focus:ring-2 focus:ring-indigo-600 focus:border-indigo-600"
         />
       </div>
 
@@ -68,7 +68,7 @@ export function SearchView({ listKey, onSwitchList, onCommentSubmitted }: Search
         <p className="text-center text-zinc-400 py-12">No candidates found.</p>
       )}
 
-      <div className="grid grid-cols-3 gap-3 mt-4">
+      <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 md:gap-4 mt-4">
         {filtered.map((c) => (
           <CandidateCard key={c.id} candidate={c} onClick={() => setSelected(c)} />
         ))}

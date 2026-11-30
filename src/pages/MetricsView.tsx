@@ -76,7 +76,7 @@ export function MetricsView() {
   const total = candidates.length
 
   return (
-    <div className="max-w-lg mx-auto px-4 pt-4 pb-24">
+    <div className="page-container pt-4 pb-24">
       <div className="pt-[env(safe-area-inset-top)]">
         <h1 className="text-xl font-bold text-zinc-900">Metrics</h1>
         <p className="text-xs text-zinc-500 mb-4">Candidates</p>
@@ -92,7 +92,7 @@ export function MetricsView() {
       ) : total === 0 ? (
         <p className="text-center text-zinc-400 py-12">No candidates yet.</p>
       ) : (
-        <div className="flex flex-col gap-8">
+        <div className="flex flex-col gap-8 lg:grid lg:grid-cols-2 lg:gap-12">
           <div>
             <h2 className="text-sm font-semibold text-zinc-700 mb-3">By Grad Date</h2>
             <DonutChart buckets={gradBuckets} />

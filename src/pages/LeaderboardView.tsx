@@ -54,7 +54,7 @@ export function LeaderboardView({ listKey, refreshKey }: { listKey: ViewList; re
   }, [refreshKey, listKey, list])
 
   return (
-    <div className="max-w-lg mx-auto px-4 pt-4 pb-24">
+    <div className="page-container pt-4 pb-24">
       <div className="pt-[env(safe-area-inset-top)]">
         <h1 className="text-xl font-bold text-zinc-900">Leaderboard</h1>
         <p className="text-xs text-zinc-500 mb-4">{listLabel(listKey)}</p>

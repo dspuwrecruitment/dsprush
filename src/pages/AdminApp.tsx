@@ -13,7 +13,7 @@ export function AdminApp() {
   return (
     <div className="min-h-screen bg-zinc-50">
       <header className="bg-white border-b border-zinc-200 px-6 py-4">
-        <div className="max-w-5xl mx-auto flex items-center justify-between">
+        <div className="max-w-5xl xl:max-w-7xl mx-auto flex items-center justify-between">
           <div>
             <p className="text-xs text-zinc-400 font-medium">DSP Rush</p>
             <h1 className="text-xl font-bold text-zinc-900">SVP View</h1>
@@ -23,7 +23,7 @@ export function AdminApp() {
             Back to app
           </Link>
         </div>
-        <nav className="max-w-5xl mx-auto flex gap-1 mt-4">
+        <nav className="max-w-5xl xl:max-w-7xl mx-auto flex gap-1 mt-4 overflow-x-auto">
           <TabButton label="Candidates" active={tab === 'candidates'} onClick={() => setTab('candidates')} />
           <TabButton
             label="Coffee Chat Candidates"
@@ -35,7 +35,7 @@ export function AdminApp() {
         </nav>
       </header>
 
-      <main className="max-w-5xl mx-auto px-6 py-6">
+      <main className="max-w-5xl xl:max-w-7xl mx-auto px-4 sm:px-6 py-6">
         {tab === 'candidates' && <CandidatesTab listKey="rush" />}
         {tab === 'coffee_chat' && <CandidatesTab listKey="coffee_chat" />}
         {tab === 'submitters' && <SubmittersTab />}
