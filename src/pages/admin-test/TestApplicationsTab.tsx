@@ -1,5 +1,7 @@
 import { useState } from 'react'
+import { useMemo } from 'react'
 import { parseCsv } from '../../lib/csv'
+import type { Candidate } from '../../lib/types'
 import { buildMockApplications, MOCK_RC_MEMBERS } from '../../lib/rcMock'
 import {
   addApplications,
@@ -11,7 +13,9 @@ import {
   resetRcTestData,
   saveReviews,
   setAssignment,
+  setApplicationLink,
   setConflict,
+  matchApplications,
   type RcApplication,
   type RcApplicationInput,
   type RcData,
@@ -20,9 +24,19 @@ import {
 interface Props {
   data: RcData
   reload: () => Promise<void>
+  candidates: Candidate[]
 }
 
-export function TestApplicationsTab({ data, reload }: Props) {
+export function TestApplicationsTab({ data, reload, candidates }: Props) {
+  const match = useMemo(() => matchApplications(candidates, data.applications), [candidates, data.applications])
+  const matchedTo = useMemo(() => {
+    const m = new Map<string, Candidate>()
+    for (const c of candidates) {
+      const a = match.byCandidate.get(c.id)
+      if (a) m.set(a.id, c)
+    }
+    return m
+  }, [candidates, match])
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
   const [showImport, setShowImport] = useState(false)
@@ -132,6 +146,8 @@ export function TestApplicationsTab({ data, reload }: Props) {
                 app={a}
                 data={data}
                 busy={busy}
+                candidates={candidates}
+                matched={matchedTo.get(a.id) ?? null}
                 open={expanded === a.id}
                 onToggle={() => setExpanded(expanded === a.id ? null : a.id)}
                 onChange={(fn) => run(fn)}
@@ -163,6 +179,8 @@ function AppRow({
   app,
   data,
   busy,
+  candidates,
+  matched,
   open,
   onToggle,
   onChange,
@@ -170,6 +188,8 @@ function AppRow({
   app: RcApplication
   data: RcData
   busy: boolean
+  candidates: Candidate[]
+  matched: Candidate | null
   open: boolean
   onToggle: () => void
   onChange: (fn: () => Promise<string | void>) => void
@@ -193,6 +213,23 @@ function AppRow({
               .join(' · ')}
           </p>
           {app.email && <p className="text-xs text-zinc-400">{app.email}</p>}
+          <select
+            value={app.candidate_key ?? ''}
+            disabled={busy}
+            onChange={(e) => onChange(() => setApplicationLink(app.id, e.target.value || null))}
+            className={`mt-1 max-w-[12rem] rounded border bg-white px-1.5 py-0.5 text-xs ${
+              matched ? 'border-zinc-200 text-zinc-500' : 'border-amber-300 text-amber-700'
+            }`}
+          >
+            <option value="">
+              {app.candidate_key ? 'Auto-match (remove link)' : matched ? `Auto: ${matched.first_name} ${matched.last_name}` : 'No candidate linked'}
+            </option>
+            {candidates.map((c) => (
+              <option key={c.id} value={c.id}>
+                {app.candidate_key === c.id ? 'Linked: ' : ''}{c.first_name} {c.last_name}
+              </option>
+            ))}
+          </select>
         </td>
         <td className="px-4 py-2">
           <div className="flex flex-wrap items-center gap-1.5">

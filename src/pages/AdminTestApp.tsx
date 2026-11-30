@@ -74,7 +74,7 @@ export function AdminTestApp() {
             {(tab === 'applications' || tab === 'rc' || tab === 'rankings') && rc.error && (
               <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2 mb-4">{rc.error}</p>
             )}
-            {tab === 'applications' && <TestApplicationsTab data={rc.data} reload={rc.reload} />}
+            {tab === 'applications' && <TestApplicationsTab data={rc.data} reload={rc.reload} candidates={candidates} />}
             {tab === 'rc' && <TestRcMembersTab data={rc.data} reload={rc.reload} />}
             {tab === 'rankings' && <TestRankingsTab data={rc.data} />}
             {tab === 'holistic' && <TestHolisticTab candidates={candidates} rc={rc.data} />}

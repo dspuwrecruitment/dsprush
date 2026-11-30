@@ -10,14 +10,12 @@ import {
   type Interview,
   type InterviewInput,
 } from '../../lib/interviews'
-import { buildRankings, type RcData } from '../../lib/rcTest'
+import { buildRankings, matchApplications, type RcData } from '../../lib/rcTest'
 import type { Candidate } from '../../lib/types'
 
 // Holistic Review: the automated version of the SVP's manual interview sheet.
 // Rows are the Test candidates; APP comes from the RC review averages and
 // GPA / Rushed Prior from the matched application (paired by name).
-
-const nameKey = (first: string, last: string) => `${first} ${last}`.trim().toLowerCase()
 
 const fmt = (v: number | null) => (v == null ? '—' : v.toFixed(2).replace(/\.?0+$/, ''))
 
@@ -49,17 +47,18 @@ export function TestHolisticTab({ candidates, rc }: { candidates: Candidate[]; r
     reload()
   }, [reload])
 
+  const match = useMemo(() => matchApplications(candidates, rc.applications), [candidates, rc.applications])
+
   const rows = useMemo(() => {
-    const appByName = new Map(rc.applications.map((a) => [nameKey(a.first_name, a.last_name), a]))
     const appScore = new Map(buildRankings(rc).map((r) => [r.application.id, r.average]))
     return candidates
       .map((c) => {
         const mine = interviews.filter((i) => i.candidate_key === c.id)
-        const app = appByName.get(nameKey(c.first_name, c.last_name))
+        const app = match.byCandidate.get(c.id)
         return { c, mine, s: summarizeInterviews(mine), app, appScore: app ? (appScore.get(app.id) ?? null) : null }
       })
       .sort((a, b) => (b.s.overall ?? -1) - (a.s.overall ?? -1) || a.c.first_name.localeCompare(b.c.first_name))
-  }, [candidates, interviews, rc])
+  }, [candidates, interviews, rc, match])
 
   async function run(fn: () => Promise<unknown>) {
     setBusy(true)
@@ -118,9 +117,16 @@ export function TestHolisticTab({ candidates, rc }: { candidates: Candidate[]; r
         </div>
       </div>
       <p className="text-sm text-zinc-500 mb-4">
-        Sorted by overall interview score. Each score is weighted by how many interviews were submitted ({interviews.length} so far). APP is the RC
-        review average. Click a row to see each submission.
+        Sorted by overall interview score. Each score is weighted by how many interviews were submitted ({interviews.length} so far). APP, GPA and
+        Rushed Prior come from the application matched by email, then name. Click a row to see each submission.
       </p>
+
+      {match.unmatched.length > 0 && (
+        <p className="text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mb-4">
+          {match.unmatched.length} application{match.unmatched.length === 1 ? '' : 's'} didn&apos;t match any candidate by email or
+          name: {match.unmatched.map((a) => `${a.first_name} ${a.last_name}`.trim() || a.code).join(', ')}
+        </p>
+      )}
 
       {error && <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2 mb-4">{error}</p>}
       {loading && <p className="text-sm text-zinc-400">Loading…</p>}

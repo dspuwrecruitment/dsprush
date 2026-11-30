@@ -23,9 +23,11 @@ export interface RcApplication {
   q_why: string | null
   gpa: string | null
   rushed_prior: string | null
+  /** Manual link to a Test candidate id; null = auto-match by email, then name. */
+  candidate_key: string | null
 }
 
-export type RcApplicationInput = Omit<RcApplication, 'id' | 'code'>
+export type RcApplicationInput = Omit<RcApplication, 'id' | 'code' | 'candidate_key'>
 
 export interface RcPair {
   member_id: string
@@ -127,6 +129,11 @@ export async function addApplications(
 export async function removeApplication(id: string): Promise<void> {
   const { error } = await supabase.from('rctest_applications').delete().eq('id', id)
   fail(error, 'Remove application failed')
+}
+
+export async function setApplicationLink(applicationId: string, candidateKey: string | null): Promise<void> {
+  const { error } = await supabase.from('rctest_applications').update({ candidate_key: candidateKey }).eq('id', applicationId)
+  fail(error, 'Link failed')
 }
 
 export async function setConflict(pair: RcPair, on: boolean): Promise<void> {
@@ -241,4 +248,51 @@ export function buildRankings(data: RcData): RankingRow[] {
       b.scores.length - a.scores.length ||
       a.application.code.localeCompare(b.application.code),
   )
+}
+
+const normEmail = (e: string | null) => (e ?? '').trim().toLowerCase()
+const normName = (first: string, last: string) =>
+  `${first} ${last}`
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim()
+
+/**
+ * Pair candidates with applications: manual links first, then email (most
+ * reliable), then normalized full name. Each application is used at most once.
+ */
+export function matchApplications(
+  candidates: { id: string; first_name: string; last_name: string; email: string | null }[],
+  applications: RcApplication[],
+): { byCandidate: Map<string, RcApplication>; unmatched: RcApplication[] } {
+  const byCandidate = new Map<string, RcApplication>()
+  const used = new Set<string>()
+
+  const pass = (keyOf: (x: { first_name: string; last_name: string; email: string | null }) => string) => {
+    const index = new Map<string, RcApplication>()
+    for (const a of applications) {
+      const k = keyOf(a)
+      if (k && !used.has(a.id) && !index.has(k)) index.set(k, a)
+    }
+    for (const c of candidates) {
+      if (byCandidate.has(c.id)) continue
+      const hit = index.get(keyOf(c))
+      if (hit && !used.has(hit.id)) {
+        byCandidate.set(c.id, hit)
+        used.add(hit.id)
+      }
+    }
+  }
+
+  for (const a of applications) {
+    if (a.candidate_key && candidates.some((c) => c.id === a.candidate_key) && !byCandidate.has(a.candidate_key)) {
+      byCandidate.set(a.candidate_key, a)
+      used.add(a.id)
+    }
+  }
+  pass((x) => normEmail(x.email))
+  pass((x) => normName(x.first_name, x.last_name))
+  return { byCandidate, unmatched: applications.filter((a) => !used.has(a.id)) }
 }
