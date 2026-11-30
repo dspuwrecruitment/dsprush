@@ -3,7 +3,6 @@ import { PasswordGate } from './components/PasswordGate'
 import { MainApp } from './pages/MainApp'
 import { AdminApp } from './pages/AdminApp'
 import { AdminTestApp } from './pages/AdminTestApp'
-import ShowcaseApp from './showcase/ShowcaseApp'
 import { APP_PASSWORD, ADMIN_PASSWORD, isAppUnlocked, unlockApp, isAdminUnlocked, unlockAdmin, DEMO_PASSWORD, isDemoUnlocked, unlockDemo } from './lib/auth'
 
 export default function App() {
@@ -40,7 +39,6 @@ export default function App() {
             </PasswordGate>
           }
         />
-        <Route path="/showcase/*" element={<ShowcaseApp />} />
         <Route
           path="/admin-test"
           element={
