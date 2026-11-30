@@ -251,6 +251,8 @@ function ApplicationAnswers({ app }: { app: RcApplication }) {
     ['Communities / groups', app.q_communities],
     ['Personal or professional goal', app.q_goal],
     ['Why DSP', app.q_why],
+    ['GPA (SVP only)', app.gpa],
+    ['Rushed prior (SVP only)', app.rushed_prior],
   ]
   return (
     <dl className="grid gap-3 md:grid-cols-2 text-sm">
@@ -273,6 +275,8 @@ const COLUMN_RULES: [keyof RcApplicationInput | 'full_name', RegExp][] = [
   ['q_communities', /communit/i],
   ['q_goal', /goal/i],
   ['q_why', /why do you want/i],
+  ['gpa', /gpa/i],
+  ['rushed_prior', /rushed/i],
   ['email', /e-?mail/i],
   ['first_name', /first/i],
   ['last_name', /last/i],
@@ -307,6 +311,8 @@ function mapRows(text: string): { inputs: RcApplicationInput[]; unmapped: string
       q_communities: get(row, 'q_communities'),
       q_goal: get(row, 'q_goal'),
       q_why: get(row, 'q_why'),
+      gpa: get(row, 'gpa'),
+      rushed_prior: get(row, 'rushed_prior'),
     }
   })
   return { inputs, unmapped }

@@ -10,9 +10,10 @@ import { TestCommentsTab } from './admin-test/TestCommentsTab'
 import { TestRcMembersTab } from './admin-test/TestRcMembersTab'
 import { TestApplicationsTab } from './admin-test/TestApplicationsTab'
 import { TestRankingsTab } from './admin-test/TestRankingsTab'
+import { TestHolisticTab } from './admin-test/TestHolisticTab'
 import { useRcData } from '../lib/useRcData'
 
-type Tab = 'candidates' | 'submitters' | 'comments' | 'applications' | 'rc' | 'rankings'
+type Tab = 'candidates' | 'submitters' | 'comments' | 'applications' | 'rc' | 'rankings' | 'holistic'
 
 /**
  * Sandbox copy of the SVP View. Runs entirely on the fake Test candidates and
@@ -55,6 +56,7 @@ export function AdminTestApp() {
           <TabButton label="Applications" active={tab === 'applications'} onClick={() => setTab('applications')} />
           <TabButton label="RC Members" active={tab === 'rc'} onClick={() => setTab('rc')} />
           <TabButton label="Rankings" active={tab === 'rankings'} onClick={() => setTab('rankings')} />
+          <TabButton label="Holistic Review" active={tab === 'holistic'} onClick={() => setTab('holistic')} />
         </nav>
       </header>
 
@@ -75,6 +77,7 @@ export function AdminTestApp() {
             {tab === 'applications' && <TestApplicationsTab data={rc.data} reload={rc.reload} />}
             {tab === 'rc' && <TestRcMembersTab data={rc.data} reload={rc.reload} />}
             {tab === 'rankings' && <TestRankingsTab data={rc.data} />}
+            {tab === 'holistic' && <TestHolisticTab candidates={candidates} rc={rc.data} />}
             {tab === 'comments' && (
               <TestCommentsTab comments={comments} setComments={setComments} candidates={candidates} submitters={submitters} />
             )}

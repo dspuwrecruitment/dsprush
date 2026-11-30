@@ -21,6 +21,8 @@ export interface RcApplication {
   q_communities: string | null
   q_goal: string | null
   q_why: string | null
+  gpa: string | null
+  rushed_prior: string | null
 }
 
 export type RcApplicationInput = Omit<RcApplication, 'id' | 'code'>

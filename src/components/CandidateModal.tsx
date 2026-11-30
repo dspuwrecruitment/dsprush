@@ -5,6 +5,7 @@ import type { Candidate, Sentiment, Submitter } from '../lib/types'
 import { SentimentPicker } from './SentimentPicker'
 import { CheckIcon, CloseIcon } from './icons'
 import { COMMENTS_ENABLED } from '../lib/featureFlags'
+import { InterviewForm } from './InterviewForm'
 
 interface CandidateModalProps {
   candidate: Candidate
@@ -23,7 +24,7 @@ export function CandidateModal({
   startInCommentMode = false,
   fullScreen = false,
 }: CandidateModalProps) {
-  const [mode, setMode] = useState<'view' | 'comment' | 'done'>(
+  const [mode, setMode] = useState<'view' | 'comment' | 'interview' | 'done'>(
     startInCommentMode && COMMENTS_ENABLED ? 'comment' : 'view',
   )
   const [submitters, setSubmitters] = useState<Submitter[]>([])
@@ -36,6 +37,8 @@ export function CandidateModal({
   const [error, setError] = useState('')
 
   const src = photoSrc(candidate.photo_url, 800)
+  // Interview feedback is only wired up for the fake Test candidates for now.
+  const isTestCandidate = candidate.id.startsWith('demo-')
 
   useEffect(() => {
     if (mode !== 'comment') return
@@ -147,6 +150,17 @@ export function CandidateModal({
               Comments are currently closed
             </div>
           )}
+
+          {mode === 'view' && isTestCandidate && (
+            <button
+              onClick={() => setMode('interview')}
+              className="w-full rounded-lg bg-indigo-600 py-3 text-white font-medium hover:bg-indigo-700 active:bg-indigo-800 transition-colors"
+            >
+              Submit interview feedback
+            </button>
+          )}
+
+          {mode === 'interview' && <InterviewForm candidate={candidate} onClose={() => setMode('view')} />}
 
           {mode === 'comment' && (
             <div className="flex flex-col gap-4">

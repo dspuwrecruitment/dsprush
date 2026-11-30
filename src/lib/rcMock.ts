@@ -60,5 +60,7 @@ export function buildMockApplications(): RcApplicationInput[] {
     q_communities: pick(COMMUNITIES, i, 2),
     q_goal: pick(GOALS, i, 0),
     q_why: pick(WHY, i, 4),
+    gpa: (3.2 + ((i * 37) % 80) / 100).toFixed(2),
+    rushed_prior: i % 9 === 4 ? 'Yes' : 'No',
   }))
 }
