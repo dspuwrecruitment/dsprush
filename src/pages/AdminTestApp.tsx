@@ -44,9 +44,9 @@ export function AdminTestApp() {
             <p className="text-xs text-amber-600 font-semibold">TEST · fake data, resets on refresh</p>
             <h1 className="text-xl font-bold text-zinc-900">Test SVP View</h1>
           </div>
-          <Link to="/" className="flex items-center gap-1 text-sm text-indigo-600 font-medium hover:text-indigo-700">
+          <Link to="/showcase" className="flex items-center gap-1 text-sm text-indigo-600 font-medium hover:text-indigo-700">
             <ChevronLeftIcon className="w-4 h-4" />
-            Back to app
+            Back to roles
           </Link>
         </div>
         <nav className="max-w-5xl xl:max-w-7xl mx-auto flex gap-1 mt-4 overflow-x-auto">

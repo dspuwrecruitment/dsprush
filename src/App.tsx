@@ -3,6 +3,7 @@ import { PasswordGate } from './components/PasswordGate'
 import { MainApp } from './pages/MainApp'
 import { AdminApp } from './pages/AdminApp'
 import { AdminTestApp } from './pages/AdminTestApp'
+import { ShowcaseInterviewRoute, ShowcasePicker, ShowcaseRcRoute } from './pages/ShowcasePicker'
 import { APP_PASSWORD, ADMIN_PASSWORD, isAppUnlocked, unlockApp, isAdminUnlocked, unlockAdmin, DEMO_PASSWORD, isDemoUnlocked, unlockDemo } from './lib/auth'
 
 export default function App() {
@@ -39,6 +40,28 @@ export default function App() {
             </PasswordGate>
           }
         />
+        {[
+          ['/showcase', <ShowcasePicker />],
+          ['/rc-test', <ShowcaseRcRoute />],
+          ['/interview-test', <ShowcaseInterviewRoute />],
+        ].map(([path, page]) => (
+          <Route
+            key={path as string}
+            path={path as string}
+            element={
+              <PasswordGate
+                key={`gate-${path as string}`}
+                title="Recruitment Preview"
+                subtitle="Preview access only"
+                correctPassword={DEMO_PASSWORD}
+                isUnlocked={isDemoUnlocked}
+                onUnlock={unlockDemo}
+              >
+                {page as React.ReactNode}
+              </PasswordGate>
+            }
+          />
+        ))}
         <Route
           path="/admin-test"
           element={
