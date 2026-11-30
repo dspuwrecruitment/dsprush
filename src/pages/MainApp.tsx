@@ -134,7 +134,14 @@ export function MainApp() {
       )}
       {tab === 'metrics' && <MetricsView listKey={listKey} onSelectFilter={openFiltered} />}
       {tab === 'leaderboard' && <LeaderboardView listKey={listKey} refreshKey={refreshKey} />}
-      <BottomNav tab={tab} onChange={setTab} />
+      <BottomNav
+        tab={tab}
+        onChange={setTab}
+        onHome={() => {
+          setFilter(null)
+          setListKey(null)
+        }}
+      />
     </div>
   )
 }

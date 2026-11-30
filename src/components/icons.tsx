@@ -67,3 +67,11 @@ export function ReelsIcon({ className }: IconProps) {
     </svg>
   )
 }
+
+export function HomeIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" className={className} stroke="currentColor" strokeWidth="1.8">
+      <path d="M3 9.5L10 3.5l7 6M5 8.5V16h10V8.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}

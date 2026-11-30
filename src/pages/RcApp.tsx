@@ -63,7 +63,7 @@ export function RcApp({ onExit }: { onExit: () => void }) {
     )
   }
 
-  return <Reviewer member={member} onSwitch={() => setMember(null)} />
+  return <Reviewer member={member} onSwitch={() => setMember(null)} onHome={onExit} />
 }
 
 function Shell({
@@ -94,7 +94,7 @@ function Shell({
   )
 }
 
-function Reviewer({ member, onSwitch }: { member: RcMember; onSwitch: () => void }) {
+function Reviewer({ member, onSwitch, onHome }: { member: RcMember; onSwitch: () => void; onHome: () => void }) {
   const [apps, setApps] = useState<AnonApplication[]>([])
   const [reviews, setReviews] = useState<Map<string, MyReview>>(new Map())
   const [loading, setLoading] = useState(true)
@@ -132,6 +132,7 @@ function Reviewer({ member, onSwitch }: { member: RcMember; onSwitch: () => void
         position={`${idx + 1} of ${apps.length}`}
         initial={reviews.get(open.id) ?? { rating: null, note: '' }}
         onBack={() => setOpenId(null)}
+        onHome={onHome}
         onSave={async (r, goNext) => {
           await saveReviews([{ member_id: member.id, application_id: open.id, rating: r.rating, note: r.note }])
           setReviews((prev) => new Map(prev).set(open.id, r))
@@ -158,9 +159,14 @@ function Reviewer({ member, onSwitch }: { member: RcMember; onSwitch: () => void
               {done} of {apps.length} reviewed
             </p>
           </div>
-          <button onClick={onSwitch} className="text-xs font-medium text-indigo-600">
-            Switch name
-          </button>
+          <div className="flex gap-4">
+            <button onClick={onSwitch} className="text-xs font-medium text-indigo-600">
+              Switch name
+            </button>
+            <button onClick={onHome} className="text-xs font-medium text-zinc-500">
+              Home
+            </button>
+          </div>
         </div>
         <div className="h-1.5 rounded-full bg-zinc-200 mt-3 mb-4 overflow-hidden">
           <div className="h-full bg-indigo-600" style={{ width: apps.length ? `${(done / apps.length) * 100}%` : '0%' }} />
@@ -219,12 +225,14 @@ function ReviewScreen({
   position,
   initial,
   onBack,
+  onHome,
   onSave,
 }: {
   app: AnonApplication
   position: string
   initial: MyReview
   onBack: () => void
+  onHome: () => void
   onSave: (r: MyReview, goNext: boolean) => Promise<void>
 }) {
   const [rating, setRating] = useState<number | null>(initial.rating)
@@ -263,6 +271,9 @@ function ReviewScreen({
           <p className="text-xs text-zinc-500">
             Applicant {app.code} · {position}
           </p>
+          <button onClick={onHome} className="text-sm font-medium text-zinc-500">
+            Home
+          </button>
         </div>
 
         <div className="flex flex-col gap-4">

@@ -1,14 +1,16 @@
-import { ChartIcon, LeaderboardIcon, ReelsIcon, SearchIcon } from './icons'
+import { ChartIcon, HomeIcon, LeaderboardIcon, ReelsIcon, SearchIcon } from './icons'
 
 interface BottomNavProps {
   tab: 'search' | 'reels' | 'metrics' | 'leaderboard'
   onChange: (tab: 'search' | 'reels' | 'metrics' | 'leaderboard') => void
+  onHome: () => void
 }
 
-export function BottomNav({ tab, onChange }: BottomNavProps) {
+export function BottomNav({ tab, onChange, onHome }: BottomNavProps) {
   return (
     <nav className="fixed bottom-0 inset-x-0 bg-white border-t border-zinc-200 safe-bottom z-30">
       <div className="mx-auto flex max-w-lg md:max-w-xl">
+        <NavButton label="Home" icon={HomeIcon} active={false} onClick={onHome} />
         <NavButton
           label="Search"
           icon={SearchIcon}
