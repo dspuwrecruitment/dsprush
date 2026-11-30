@@ -320,24 +320,50 @@ function mapRows(text: string): { inputs: RcApplicationInput[]; unmapped: string
 
 function ImportModal({ onClose, onImport }: { onClose: () => void; onImport: (rows: RcApplicationInput[]) => void }) {
   const [text, setText] = useState('')
+  const [fileName, setFileName] = useState('')
+  const [dragging, setDragging] = useState(false)
   const { inputs, unmapped } = mapRows(text)
+
+  async function readFile(file: File | undefined) {
+    if (!file) return
+    setFileName(file.name)
+    setText(await file.text())
+  }
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-      <div className="w-full max-w-2xl bg-white rounded-xl border border-zinc-200 shadow-lg max-h-[90vh] overflow-y-auto p-5 flex flex-col gap-3">
+      <div className="w-full max-w-lg bg-white rounded-xl border border-zinc-200 shadow-lg max-h-[90vh] overflow-y-auto p-5 flex flex-col gap-3">
         <h3 className="text-base font-semibold text-zinc-900">Import application sheet</h3>
         <p className="text-sm text-zinc-500">
-          Paste the Google Sheet (including the header row) or its CSV. Columns are matched by header text. Include
-          name and email columns so you can pair applicants to candidates; RC members never see them.
+          In Google Sheets: File → Download → Comma Separated Values (.csv), then choose the file here. Columns are
+          matched by header text. Include name and email so you can pair applicants to candidates; RC members never
+          see them.
         </p>
-        <textarea
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          rows={8}
-          className="w-full rounded-lg border border-zinc-300 p-2.5 text-xs font-mono"
-          placeholder="Paste here…"
-        />
-        {text.trim() && (
+        <label
+          onDragOver={(e) => {
+            e.preventDefault()
+            setDragging(true)
+          }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={(e) => {
+            e.preventDefault()
+            setDragging(false)
+            readFile(e.dataTransfer.files[0])
+          }}
+          className={`flex flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed px-4 py-8 text-center cursor-pointer ${
+            dragging ? 'border-indigo-500 bg-indigo-50' : 'border-zinc-300 hover:bg-zinc-50'
+          }`}
+        >
+          <span className="text-sm font-medium text-zinc-700">{fileName || 'Choose a CSV file, or drop it here'}</span>
+          <span className="text-xs text-zinc-400">.csv, .tsv or .txt</span>
+          <input
+            type="file"
+            accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain"
+            className="hidden"
+            onChange={(e) => readFile(e.target.files?.[0])}
+          />
+        </label>
+        {text && (
           <p className="text-sm text-zinc-600">
             {inputs.length} application{inputs.length === 1 ? '' : 's'} found.
             {unmapped.length > 0 && <span className="text-amber-600"> Ignored columns: {unmapped.join(', ')}</span>}
