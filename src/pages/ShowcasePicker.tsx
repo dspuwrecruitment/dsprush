@@ -10,7 +10,7 @@ import { SearchView } from './SearchView'
 const ROLES = [
   { to: '/admin-test', title: 'SVP', blurb: 'Applications, assignments, rankings and holistic review' },
   { to: '/rc-test', title: 'Recruitment Committee', blurb: 'Review assigned applications and score them' },
-  { to: '/interview-test', title: 'Interviewer', blurb: 'Open a candidate and submit interview feedback' },
+  { to: '/interview-test', title: 'Candidates', blurb: 'Browse candidates and submit interview feedback' },
 ]
 
 export function ShowcasePicker() {
