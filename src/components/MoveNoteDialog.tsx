@@ -34,9 +34,14 @@ export function MoveNoteDialog({
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
       <div className="w-full max-w-md bg-white rounded-xl border border-zinc-200 shadow-lg p-5 flex flex-col gap-3">
         <h3 className="text-base font-semibold text-zinc-900">
-          Move {name} {direction === 'up' ? 'up' : 'down'} one spot
+          {direction === 'up' ? `Move ${name} up one spot` : `Move ${name} out of the process`}
         </h3>
-        <p className="text-sm text-zinc-500">Why are you moving them? This note is saved and shown on Holistic Review.</p>
+        <p className="text-sm text-zinc-500">
+          {direction === 'down'
+            ? 'They go to the Moved Down list at the bottom and are no longer compared with anyone else. '
+            : ''}
+          Why are you moving them? This note is saved and shown on Holistic Review.
+        </p>
         <textarea
           autoFocus
           value={note}
@@ -66,15 +71,7 @@ export function MoveNoteDialog({
   )
 }
 
-export function MoveButtons({
-  index,
-  total,
-  onMove,
-}: {
-  index: number
-  total: number
-  onMove: (direction: 'up' | 'down') => void
-}) {
+export function MoveButtons({ index, onMove }: { index: number; onMove: (direction: 'up' | 'down') => void }) {
   const base = 'w-7 h-7 rounded border border-zinc-300 bg-white text-zinc-600 hover:bg-zinc-100 disabled:opacity-30 disabled:hover:bg-white'
   return (
     <span className="inline-flex gap-1">
@@ -90,8 +87,8 @@ export function MoveButtons({
         ▲
       </button>
       <button
-        aria-label="Move down"
-        disabled={index === total - 1}
+        aria-label="Move down (out of the process)"
+        title="Move down: out of the process"
         onClick={(e) => {
           e.stopPropagation()
           onMove('down')
@@ -140,5 +137,31 @@ export function CutLineRow({ colSpan, cut }: { colSpan: number; cut: number }) {
         </div>
       </td>
     </tr>
+  )
+}
+
+export function OutRow({ colSpan }: { colSpan: number }) {
+  return (
+    <tr>
+      <td colSpan={colSpan} className="p-0">
+        <div className="bg-zinc-100 border-y-2 border-zinc-400 px-4 py-1 text-xs font-semibold uppercase tracking-wide text-zinc-600">
+          Moved down · out of the process
+        </div>
+      </td>
+    </tr>
+  )
+}
+
+export function RestoreButton({ onRestore }: { onRestore: () => void }) {
+  return (
+    <button
+      onClick={(e) => {
+        e.stopPropagation()
+        onRestore()
+      }}
+      className="text-xs font-medium text-indigo-600 hover:text-indigo-700"
+    >
+      Restore
+    </button>
   )
 }

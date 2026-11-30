@@ -50,5 +50,14 @@ export function useRankBoard(board: Board) {
     [reload],
   )
 
-  return { allMoves, moves: allMoves.filter((m) => m.board === board), cut, setCut, move, undo, error }
+  // Bring someone back into the ranking by undoing the move that took them out.
+  const restore = useCallback(
+    async (subject_key: string) => {
+      const out = [...allMoves].reverse().find((m) => m.board === board && m.subject_key === subject_key && m.direction === 'down')
+      if (out) await undo(out.id)
+    },
+    [allMoves, board, undo],
+  )
+
+  return { allMoves, moves: allMoves.filter((m) => m.board === board), cut, setCut, move, undo, restore, error }
 }

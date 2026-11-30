@@ -58,18 +58,25 @@ export async function saveCut(board: Board, n: number): Promise<void> {
 }
 
 /**
- * Replay the move log on top of the score order: each move swaps one person
- * with their neighbour. Replaying (instead of storing positions) means the log
- * is also the audit trail.
+ * Replay the move log on top of the score order. "Up" swaps a person with the
+ * one above them. "Down" takes them out of the ranking entirely: they go to a
+ * separate Moved Down list and are never compared with the people near them.
+ * Replaying (instead of storing positions) means the log is also the audit trail.
  */
-export function applyMoves(order: string[], moves: RankMove[]): string[] {
+export function applyMoves(order: string[], moves: RankMove[]): { order: string[]; dropped: string[] } {
   const out = [...order]
+  const dropped: string[] = []
   for (const m of moves) {
+    if (dropped.includes(m.subject_key)) continue
     const i = out.indexOf(m.subject_key)
     if (i < 0) continue
-    const j = m.direction === 'up' ? i - 1 : i + 1
-    if (j < 0 || j >= out.length) continue
-    ;[out[i], out[j]] = [out[j], out[i]]
+    if (m.direction === 'down') {
+      out.splice(i, 1)
+      dropped.push(m.subject_key)
+      continue
+    }
+    if (i === 0) continue
+    ;[out[i], out[i - 1]] = [out[i - 1], out[i]]
   }
-  return out
+  return { order: out, dropped }
 }

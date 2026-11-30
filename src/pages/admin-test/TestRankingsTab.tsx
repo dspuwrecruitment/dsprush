@@ -1,5 +1,5 @@
 import { Fragment, useMemo, useState } from 'react'
-import { CutLineInput, CutLineRow, MoveButtons, MoveNoteDialog } from '../../components/MoveNoteDialog'
+import { CutLineInput, CutLineRow, MoveButtons, MoveNoteDialog, OutRow, RestoreButton } from '../../components/MoveNoteDialog'
 import { applyMoves } from '../../lib/rankMoves'
 import { useRankBoard } from '../../lib/useRankBoard'
 import { fmt, heat } from '../../lib/scoreFormat'
@@ -41,12 +41,13 @@ export function TestRankingsTab({
 
   const [expanded, setExpanded] = useState<string | null>(null)
   const byScore = useMemo(() => buildRankings(data), [data])
-  const rows = useMemo(() => {
+  const { rows, droppedRows } = useMemo(() => {
     const byId = new Map(byScore.map((r) => [r.application.id, r]))
-    return applyMoves(byScore.map((r) => r.application.id), board.moves)
-      .map((id) => byId.get(id))
-      .filter((r): r is NonNullable<typeof r> => !!r)
+    const { order, dropped } = applyMoves(byScore.map((r) => r.application.id), board.moves)
+    const pick = (ids: string[]) => ids.map((id) => byId.get(id)).filter((r): r is NonNullable<typeof r> => !!r)
+    return { rows: pick(order), droppedRows: pick(dropped) }
   }, [byScore, board.moves])
+  const all = [...rows, ...droppedRows]
   const scoredCount = rows.filter((r) => r.average != null).length
   const movedIds = new Set(board.moves.map((m) => m.subject_key))
 
@@ -64,8 +65,8 @@ export function TestRankingsTab({
       {message && <p className="text-sm text-indigo-700 bg-indigo-50 border border-indigo-100 rounded-lg px-3 py-2 mb-3">{message}</p>}
       {board.error && <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2 mb-3">{board.error}</p>}
       <p className="text-sm text-zinc-500 mb-4">
-        Plain average of the RC scores, highest first. {scoredCount}/{rows.length} applicants have at least one score. Use ▲ ▼ to move someone one spot
-        (you&apos;ll be asked for a note, shown on Holistic Review). Click a row to see who gave which score.
+        Plain average of the RC scores, highest first. {scoredCount}/{rows.length} applicants have at least one score. Use ▲ to move someone up a spot, or ▼ to take them out of the process
+        (they move to the Moved Down list at the bottom). You&apos;ll be asked for a note, shown on Holistic Review. Click a row to see who gave which score.
       </p>
       <div className="overflow-x-auto rounded-lg border border-zinc-200 bg-white">
         <table className="w-full text-sm whitespace-nowrap">
@@ -87,19 +88,25 @@ export function TestRankingsTab({
             </tr>
           </thead>
           <tbody>
-            {rows.map((r, i) => {
+            {all.map((r, i) => {
+              const isOut = i >= rows.length
               const a = r.application
               const grad = [a.grad_date, a.year_in_school && `(${a.year_in_school})`].filter(Boolean).join(' ')
               const name = `${a.first_name} ${a.last_name}`.trim() || a.code
-              const below = i >= board.cut
+              const below = !isOut && i >= board.cut
               return (
                 <Fragment key={a.id}>
-                  <tr onClick={() => setExpanded(expanded === a.id ? null : a.id)} className={`border-b border-zinc-50 cursor-pointer hover:bg-zinc-50 ${below ? 'opacity-70' : ''}`}>
-                    <td className="px-3 py-2 text-zinc-400">{i + 1}</td>
+                  {i === rows.length && droppedRows.length > 0 && <OutRow colSpan={13} />}
+                  <tr onClick={() => setExpanded(expanded === a.id ? null : a.id)} className={`border-b border-zinc-50 cursor-pointer hover:bg-zinc-50 ${isOut ? 'bg-zinc-50 opacity-60' : below ? 'opacity-70' : ''}`}>
+                    <td className="px-3 py-2 text-zinc-400">{isOut ? '—' : i + 1}</td>
                     <td className="px-3 py-2 font-semibold text-zinc-900">
                       {name}
                       <span className="ml-2 text-xs font-normal text-zinc-400">{a.code}</span>
-                      {movedIds.has(a.id) && <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-amber-700">Moved</span>}
+                      {isOut ? (
+                        <span className="ml-2 rounded bg-zinc-200 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-zinc-600">Moved down</span>
+                      ) : (
+                        movedIds.has(a.id) && <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-amber-700">Moved</span>
+                      )}
                     </td>
                     <td className="px-3 py-2 text-zinc-600">{grad || '—'}</td>
                     {Array.from({ length: REVIEWS_PER_APPLICATION }, (_, k) => (
@@ -113,7 +120,11 @@ export function TestRankingsTab({
                       {r.scores.length}/{REVIEWS_PER_APPLICATION}
                     </td>
                     <td className="px-3 py-2 text-center">
-                      <MoveButtons index={i} total={rows.length} onMove={(direction) => setPending({ id: a.id, name, direction })} />
+                      {isOut ? (
+                        <RestoreButton onRestore={() => board.restore(a.id)} />
+                      ) : (
+                        <MoveButtons index={i} onMove={(direction) => setPending({ id: a.id, name, direction })} />
+                      )}
                     </td>
                     <td className="px-3 py-2">
                       <button
@@ -149,13 +160,13 @@ export function TestRankingsTab({
                       </td>
                     </tr>
                   )}
-                  {i === board.cut - 1 && i < rows.length - 1 && <CutLineRow colSpan={13} cut={board.cut} />}
+                  {!isOut && i === board.cut - 1 && i < rows.length - 1 && <CutLineRow colSpan={13} cut={board.cut} />}
                 </Fragment>
               )
             })}
           </tbody>
         </table>
-        {rows.length === 0 && <p className="text-sm text-zinc-400 px-4 py-6">No applications yet.</p>}
+        {all.length === 0 && <p className="text-sm text-zinc-400 px-4 py-6">No applications yet.</p>}
       </div>
 
       {pending && (

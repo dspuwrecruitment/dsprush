@@ -8,7 +8,7 @@ import {
   summarizeInterviews,
   type Interview,
 } from '../../lib/interviews'
-import { CutLineInput, CutLineRow, MoveButtons, MoveNoteDialog } from '../../components/MoveNoteDialog'
+import { CutLineInput, CutLineRow, MoveButtons, MoveNoteDialog, OutRow, RestoreButton } from '../../components/MoveNoteDialog'
 import { applyMoves } from '../../lib/rankMoves'
 import { useRankBoard } from '../../lib/useRankBoard'
 import { fmt, heat } from '../../lib/scoreFormat'
@@ -58,12 +58,13 @@ export function TestHolisticTab({ candidates, rc, reloadRc }: { candidates: Cand
   }, [candidates, interviews, rc, match])
 
   // Score order first, then the SVP's manual moves on top.
-  const rows = useMemo(() => {
+  const { rows, droppedRows } = useMemo(() => {
     const byId = new Map(scored.map((r) => [r.c.id, r]))
-    return applyMoves(scored.map((r) => r.c.id), board.moves)
-      .map((id) => byId.get(id))
-      .filter((r): r is NonNullable<typeof r> => !!r)
+    const { order, dropped } = applyMoves(scored.map((r) => r.c.id), board.moves)
+    const pick = (ids: string[]) => ids.map((id) => byId.get(id)).filter((r): r is NonNullable<typeof r> => !!r)
+    return { rows: pick(order), droppedRows: pick(dropped) }
   }, [scored, board.moves])
+  const all = [...rows, ...droppedRows]
   const movedIds = new Set(board.moves.map((m) => m.subject_key))
   const nameOf = (board_: 'app' | 'holistic', key: string) => {
     if (board_ === 'holistic') {
@@ -152,13 +153,20 @@ export function TestHolisticTab({ candidates, rc, reloadRc }: { candidates: Cand
             </tr>
           </thead>
           <tbody>
-            {rows.map(({ c, mine, s, app, appScore }, i) => (
+            {all.map(({ c, mine, s, app, appScore }, i) => {
+              const isOut = i >= rows.length
+              return (
               <Fragment key={c.id}>
-                <tr onClick={() => setExpanded(expanded === c.id ? null : c.id)} className={`border-b border-zinc-50 cursor-pointer hover:bg-zinc-50 ${i >= board.cut ? 'opacity-70' : ''}`}>
+                {i === rows.length && droppedRows.length > 0 && <OutRow colSpan={15} />}
+                <tr onClick={() => setExpanded(expanded === c.id ? null : c.id)} className={`border-b border-zinc-50 cursor-pointer hover:bg-zinc-50 ${isOut ? 'bg-zinc-50 opacity-60' : i >= board.cut ? 'opacity-70' : ''}`}>
                   <td className="px-3 py-2 font-semibold text-zinc-900">
-                    <span className="mr-2 text-xs font-normal text-zinc-400">{i + 1}</span>
+                    <span className="mr-2 text-xs font-normal text-zinc-400">{isOut ? '—' : i + 1}</span>
                     {c.first_name} {c.last_name}
-                    {movedIds.has(c.id) && <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-amber-700">Moved</span>}
+                    {isOut ? (
+                      <span className="ml-2 rounded bg-zinc-200 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-zinc-600">Moved down</span>
+                    ) : (
+                      movedIds.has(c.id) && <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-amber-700">Moved</span>
+                    )}
                   </td>
                   <td className="px-3 py-2 text-zinc-600">{gradLabel(c)}</td>
                   <Score v={s.contribution} />
@@ -174,7 +182,11 @@ export function TestHolisticTab({ candidates, rc, reloadRc }: { candidates: Cand
                   <td className="px-3 py-2 text-zinc-600">{c.major || app?.major || '—'}</td>
                   <td className="px-3 py-2 text-center text-zinc-500">{s.personalCount}P · {s.professionalCount}Pr</td>
                   <td className="px-3 py-2 text-center">
-                    <MoveButtons index={i} total={rows.length} onMove={(direction) => setPending({ id: c.id, name: `${c.first_name} ${c.last_name}`, direction })} />
+                    {isOut ? (
+                      <RestoreButton onRestore={() => board.restore(c.id)} />
+                    ) : (
+                      <MoveButtons index={i} onMove={(direction) => setPending({ id: c.id, name: `${c.first_name} ${c.last_name}`, direction })} />
+                    )}
                   </td>
                 </tr>
                 {expanded === c.id && (
@@ -208,12 +220,13 @@ export function TestHolisticTab({ candidates, rc, reloadRc }: { candidates: Cand
                     </td>
                   </tr>
                 )}
-                {i === board.cut - 1 && i < rows.length - 1 && <CutLineRow colSpan={15} cut={board.cut} />}
+                {!isOut && i === board.cut - 1 && i < rows.length - 1 && <CutLineRow colSpan={15} cut={board.cut} />}
               </Fragment>
-            ))}
+              )
+            })}
           </tbody>
         </table>
-        {candidates.length === 0 && <p className="text-sm text-zinc-400 px-4 py-6">No candidates.</p>}
+        {all.length === 0 && <p className="text-sm text-zinc-400 px-4 py-6">No candidates.</p>}
       </div>
 
       <section className="mt-8">
@@ -221,7 +234,7 @@ export function TestHolisticTab({ candidates, rc, reloadRc }: { candidates: Cand
         <p className="text-sm text-zinc-500 mb-3">Every manual move from App Rankings and Holistic Review, newest first.</p>
         {board.error && <p className="text-sm text-red-600 mb-3">{board.error}</p>}
         {board.allMoves.length === 0 ? (
-          <p className="text-sm text-zinc-400">No moves yet. Use ▲ ▼ on a row to move someone; you&apos;ll be asked for a note.</p>
+          <p className="text-sm text-zinc-400">No moves yet. Use ▲ on a row to move someone up, or ▼ to take them out of the process; you&apos;ll be asked for a note.</p>
         ) : (
           <div className="rounded-lg border border-zinc-200 bg-white divide-y divide-zinc-100">
             {[...board.allMoves].reverse().map((m) => (
@@ -229,7 +242,7 @@ export function TestHolisticTab({ candidates, rc, reloadRc }: { candidates: Cand
                 <div className="min-w-0">
                   <p className="text-sm text-zinc-900">
                     <span className="font-semibold">{nameOf(m.board, m.subject_key)}</span>
-                    <span className="text-zinc-500"> moved {m.direction} on {m.board === 'app' ? 'App Rankings' : 'Holistic Review'}</span>
+                    <span className="text-zinc-500"> {m.direction === 'down' ? 'moved down (out of the process)' : 'moved up'} on {m.board === 'app' ? 'App Rankings' : 'Holistic Review'}</span>
                     <span className="ml-2 text-xs text-zinc-400">{new Date(m.created_at).toLocaleString()}</span>
                   </p>
                   <p className="text-sm text-zinc-700 mt-0.5">{m.note}</p>
