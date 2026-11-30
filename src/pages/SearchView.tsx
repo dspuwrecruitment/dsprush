@@ -1,19 +1,17 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { supabase } from '../lib/supabase'
-import type { Candidate, CandidateList } from '../lib/types'
-import { CANDIDATE_LISTS } from '../lib/types'
+import type { Candidate, ViewList } from '../lib/types'
+import { fetchCandidates, listLabel } from '../lib/candidates'
 import { CandidateCard } from '../components/CandidateCard'
 import { CandidateModal } from '../components/CandidateModal'
 
 interface SearchViewProps {
-  listKey: CandidateList
+  listKey: ViewList
   onSwitchList: () => void
   onCommentSubmitted: () => void
 }
 
 export function SearchView({ listKey, onSwitchList, onCommentSubmitted }: SearchViewProps) {
-  const list = CANDIDATE_LISTS.find((l) => l.key === listKey)!
   const [candidates, setCandidates] = useState<Candidate[]>([])
   const [loading, setLoading] = useState(true)
   const [query, setQuery] = useState('')
@@ -21,8 +19,7 @@ export function SearchView({ listKey, onSwitchList, onCommentSubmitted }: Search
 
   async function load() {
     setLoading(true)
-    const { data } = await supabase.from('candidates').select('*').eq(list.column, true).order('first_name')
-    setCandidates(data ?? [])
+    setCandidates(await fetchCandidates(listKey))
     setLoading(false)
   }
 
@@ -46,7 +43,7 @@ export function SearchView({ listKey, onSwitchList, onCommentSubmitted }: Search
           <div>
             <h1 className="text-xl font-bold text-zinc-900">DSP Rush</h1>
             <button onClick={onSwitchList} className="text-xs font-medium text-indigo-600 hover:text-indigo-700">
-              {list.label} · Switch list
+              {listLabel(listKey)} · Switch list
             </button>
           </div>
           <Link

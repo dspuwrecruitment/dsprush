@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
-import { supabase } from '../lib/supabase'
 import { photoSrc } from '../lib/photo'
-import { CANDIDATE_LISTS, type Candidate, type CandidateList } from '../lib/types'
+import type { Candidate, ViewList } from '../lib/types'
+import { fetchCandidates } from '../lib/candidates'
 import { CandidateModal } from '../components/CandidateModal'
 import { CommentIcon } from '../components/icons'
 
 interface ReelsViewProps {
-  listKey: CandidateList
+  listKey: ViewList
   onCommentSubmitted: () => void
 }
 
@@ -20,7 +20,6 @@ function shuffle<T>(items: T[]): T[] {
 }
 
 export function ReelsView({ listKey, onCommentSubmitted }: ReelsViewProps) {
-  const list = CANDIDATE_LISTS.find((l) => l.key === listKey)!
   const [candidates, setCandidates] = useState<Candidate[]>([])
   const [loading, setLoading] = useState(true)
   const [selected, setSelected] = useState<Candidate | null>(null)
@@ -28,20 +27,15 @@ export function ReelsView({ listKey, onCommentSubmitted }: ReelsViewProps) {
   useEffect(() => {
     let cancelled = false
     setLoading(true)
-    supabase
-      .from('candidates')
-      .select('*')
-      .eq(list.column, true)
-      .order('first_name')
-      .then(({ data }) => {
-        if (cancelled) return
-        setCandidates(shuffle(data ?? []))
-        setLoading(false)
-      })
+    fetchCandidates(listKey).then((data) => {
+      if (cancelled) return
+      setCandidates(shuffle(data))
+      setLoading(false)
+    })
     return () => {
       cancelled = true
     }
-  }, [listKey, list.column])
+  }, [listKey])
 
   if (loading) return <p className="text-center text-zinc-400 py-12">Loading…</p>
   if (candidates.length === 0) return <p className="text-center text-zinc-400 py-12">No candidates yet.</p>

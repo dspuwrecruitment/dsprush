@@ -39,6 +39,8 @@ export interface Candidate {
 }
 
 export type CandidateList = 'rush' | 'coffee_chat'
+// 'demo' is the password-gated Test list backed by fake in-memory candidates.
+export type ViewList = CandidateList | 'demo'
 
 export const CANDIDATE_LISTS: { key: CandidateList; label: string; column: 'is_rush_candidate' | 'is_coffee_chat' }[] = [
   { key: 'rush', label: 'Candidates', column: 'is_rush_candidate' },

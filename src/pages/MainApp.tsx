@@ -1,16 +1,40 @@
-import { useState } from 'react'
+import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { BottomNav } from '../components/BottomNav'
 import { SearchView } from './SearchView'
 import { LeaderboardView } from './LeaderboardView'
 import { MetricsView } from './MetricsView'
 import { ReelsView } from './ReelsView'
-import { CANDIDATE_LISTS, type CandidateList } from '../lib/types'
+import { CANDIDATE_LISTS, type ViewList } from '../lib/types'
+import { DEMO_PASSWORD, isDemoUnlocked, unlockDemo } from '../lib/auth'
 
 export function MainApp() {
-  const [listKey, setListKey] = useState<CandidateList | null>(null)
+  const [listKey, setListKey] = useState<ViewList | null>(null)
   const [tab, setTab] = useState<'search' | 'reels' | 'metrics' | 'leaderboard'>('search')
   const [refreshKey, setRefreshKey] = useState(0)
+  const [askingDemoPw, setAskingDemoPw] = useState(false)
+  const [demoPw, setDemoPw] = useState('')
+  const [demoPwError, setDemoPwError] = useState(false)
+
+  function chooseDemo() {
+    if (isDemoUnlocked()) {
+      setListKey('demo')
+    } else {
+      setAskingDemoPw(true)
+    }
+  }
+
+  function submitDemoPw(e: FormEvent) {
+    e.preventDefault()
+    if (demoPw === DEMO_PASSWORD) {
+      unlockDemo()
+      setAskingDemoPw(false)
+      setDemoPw('')
+      setListKey('demo')
+    } else {
+      setDemoPwError(true)
+    }
+  }
 
   if (!listKey) {
     return (
@@ -31,6 +55,34 @@ export function MainApp() {
                 <p className="text-base font-semibold text-zinc-900">{l.label}</p>
               </button>
             ))}
+            <button
+              onClick={chooseDemo}
+              className="bg-white rounded-xl border border-zinc-200 px-5 py-4 text-left hover:bg-zinc-50 active:bg-zinc-100 transition-colors"
+            >
+              <p className="text-base font-semibold text-zinc-900">Test</p>
+            </button>
+            {askingDemoPw && (
+              <form onSubmit={submitDemoPw} className="bg-white rounded-xl border border-zinc-200 p-4 flex flex-col gap-3">
+                <label className="text-sm font-medium text-zinc-700">Password</label>
+                <input
+                  type="password"
+                  autoFocus
+                  value={demoPw}
+                  onChange={(e) => {
+                    setDemoPw(e.target.value)
+                    setDemoPwError(false)
+                  }}
+                  className="w-full rounded-lg border border-zinc-300 px-3.5 py-2.5 text-base text-zinc-900 outline-none focus:ring-2 focus:ring-indigo-600 focus:border-indigo-600"
+                />
+                {demoPwError && <p className="text-sm text-red-600">Incorrect password, try again.</p>}
+                <button
+                  type="submit"
+                  className="w-full rounded-lg bg-indigo-600 py-2.5 text-white font-medium hover:bg-indigo-700 active:bg-indigo-800 transition-colors"
+                >
+                  Enter
+                </button>
+              </form>
+            )}
           </div>
           <Link to="/" className="text-center text-sm text-zinc-500 hover:text-zinc-300">
             Switch role
