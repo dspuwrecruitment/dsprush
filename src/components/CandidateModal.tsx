@@ -13,6 +13,7 @@ interface CandidateModalProps {
   onSubmitted: () => void
   startInCommentMode?: boolean
   fullScreen?: boolean
+  allowInterview?: boolean
 }
 
 const LAST_SUBMITTER_KEY = 'dsprush_last_submitter_id'
@@ -23,6 +24,7 @@ export function CandidateModal({
   onSubmitted,
   startInCommentMode = false,
   fullScreen = false,
+  allowInterview = false,
 }: CandidateModalProps) {
   const [mode, setMode] = useState<'view' | 'comment' | 'interview' | 'done'>(
     startInCommentMode && COMMENTS_ENABLED ? 'comment' : 'view',
@@ -37,8 +39,6 @@ export function CandidateModal({
   const [error, setError] = useState('')
 
   const src = photoSrc(candidate.photo_url, 800)
-  // Interview feedback is only wired up for the fake Test candidates for now.
-  const isTestCandidate = candidate.id.startsWith('demo-')
 
   useEffect(() => {
     if (mode !== 'comment') return
@@ -151,7 +151,7 @@ export function CandidateModal({
             </div>
           )}
 
-          {mode === 'view' && isTestCandidate && (
+          {mode === 'view' && allowInterview && (
             <button
               onClick={() => setMode('interview')}
               className="w-full rounded-lg bg-indigo-600 py-3 text-white font-medium hover:bg-indigo-700 active:bg-indigo-800 transition-colors"

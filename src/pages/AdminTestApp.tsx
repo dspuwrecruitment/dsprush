@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ChevronLeftIcon } from '../components/icons'
 import { fetchCandidates } from '../lib/candidates'
-import { buildDemoComments, DEMO_SUBMITTERS, type DemoComment, type DemoSubmitter } from '../lib/demoAdminData'
+import { DEMO_SUBMITTERS, type DemoComment, type DemoSubmitter } from '../lib/demoAdminData'
 import type { Candidate } from '../lib/types'
 import { TestCandidatesTab } from './admin-test/TestCandidatesTab'
 import { TestSubmittersTab } from './admin-test/TestSubmittersTab'
@@ -31,7 +31,6 @@ export function AdminTestApp() {
   useEffect(() => {
     fetchCandidates('demo').then((c) => {
       setCandidates(c)
-      setComments(buildDemoComments(c.map((x) => x.id)))
       setLoading(false)
     })
   }, [])

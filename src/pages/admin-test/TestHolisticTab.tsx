@@ -5,10 +5,8 @@ import {
   deleteInterview,
   INTERVIEW_AREAS,
   loadInterviews,
-  submitInterviews,
   summarizeInterviews,
   type Interview,
-  type InterviewInput,
 } from '../../lib/interviews'
 import { buildRankings, matchApplications, type RcData } from '../../lib/rcTest'
 import type { Candidate } from '../../lib/types'
@@ -71,42 +69,11 @@ export function TestHolisticTab({ candidates, rc }: { candidates: Candidate[]; r
     setBusy(false)
   }
 
-  function seedMock() {
-    const interviewers = ['Jordan Ellis', 'Priya Raman', 'Marcus Webb', 'Sofia Alvarez', 'Ben Katz', 'Tasha Nguyen']
-    const roll = () => 1 + Math.floor(Math.random() * 5)
-    const inputs: InterviewInput[] = []
-    for (const c of candidates) {
-      // Mostly complete (3 + 3), some partially interviewed.
-      const personal = Math.random() < 0.8 ? 3 : 1 + Math.floor(Math.random() * 2)
-      const professional = Math.random() < 0.8 ? 3 : 1 + Math.floor(Math.random() * 2)
-      const base = 2 + Math.random() * 3 // each candidate has a "true" level
-      const near = () => Math.min(5, Math.max(1, Math.round(base + (Math.random() - 0.5) * 2) || roll()))
-      ;(['personal', 'professional'] as const).forEach((type) => {
-        const n = type === 'personal' ? personal : professional
-        for (let k = 0; k < n; k++) {
-          inputs.push({
-            candidate_key: c.id,
-            interviewer: interviewers[Math.floor(Math.random() * interviewers.length)],
-            interview_type: type,
-            contribution: near(),
-            collaboration: near(),
-            answer_quality: near(),
-            notes: Math.random() < 0.3 ? 'Thoughtful answers, good follow-ups.' : '',
-          })
-        }
-      })
-    }
-    return run(() => submitInterviews(inputs))
-  }
-
   return (
     <div>
       <div className="flex items-center justify-between gap-3 flex-wrap mb-1">
         <h2 className="text-lg font-semibold text-zinc-900">Holistic Review</h2>
         <div className="flex gap-2">
-          <button disabled={busy || candidates.length === 0} onClick={seedMock} className="px-3.5 py-2 rounded-lg border border-zinc-300 bg-white text-sm font-medium text-zinc-700 hover:bg-zinc-50 disabled:opacity-50">
-            Load mock interviews
-          </button>
           <button
             disabled={busy || interviews.length === 0}
             onClick={() => confirm('Delete all test interview feedback?') && run(clearInterviews)}

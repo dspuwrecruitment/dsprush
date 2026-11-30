@@ -2,19 +2,16 @@ import { useState } from 'react'
 import { useMemo } from 'react'
 import { mapRows } from '../../lib/rcImport'
 import type { Candidate } from '../../lib/types'
-import { buildMockApplications, MOCK_RC_MEMBERS } from '../../lib/rcMock'
+import { seedApplicationsFromCandidates } from '../../lib/showcaseSeed'
 import {
   addApplications,
-  addMembers,
   planAssignments,
   REVIEWS_PER_APPLICATION,
   removeApplication,
   replaceAssignments,
   resetRcTestData,
-  saveReviews,
   setAssignment,
   setApplicationLink,
-  setConflict,
   matchApplications,
   type RcApplication,
   type RcApplicationInput,
@@ -58,15 +55,10 @@ export function TestApplicationsTab({ data, reload, candidates }: Props) {
 
   const codes = data.applications.map((a) => a.code)
 
-  function loadMock() {
+  function loadFromCandidates() {
     return run(async () => {
-      const members = data.members.length ? data.members : await addMembers(MOCK_RC_MEMBERS)
-      const apps = await addApplications(buildMockApplications(), codes)
-      // A few sample conflicts so the rule is visible.
-      for (let i = 0; i < Math.min(members.length, 4); i++) {
-        await setConflict({ member_id: members[i].id, application_id: apps[(i * 5 + 2) % apps.length].id }, true)
-      }
-      return `Loaded ${apps.length} mock applications and ${members.length} RC members.`
+      const added = await seedApplicationsFromCandidates(data, candidates)
+      return added ? `Added ${added} candidates as applications.` : 'Every candidate already has an application.'
     })
   }
 
@@ -77,21 +69,6 @@ export function TestApplicationsTab({ data, reload, candidates }: Props) {
       return short
         ? `Assigned. ${short} applicant(s) could not reach ${REVIEWS_PER_APPLICATION} reviewers (not enough eligible members).`
         : `Assigned ${REVIEWS_PER_APPLICATION} reviewers to every applicant. Existing reviewed assignments were kept.`
-    })
-  }
-
-  function fillMockRatings() {
-    return run(async () => {
-      const have = new Set(data.reviews.map((r) => `${r.member_id}:${r.application_id}`))
-      const rows = data.assignments
-        .filter((a) => !have.has(`${a.member_id}:${a.application_id}`) && Math.random() < 0.7)
-        .map((a) => ({
-          ...a,
-          rating: 1 + Math.floor(Math.random() * 5),
-          note: Math.random() < 0.15 ? 'Revisit: strong essays, weak involvements.' : '',
-        }))
-      if (rows.length) await saveReviews(rows)
-      return `Added ${rows.length} mock ratings.`
     })
   }
 
@@ -107,8 +84,7 @@ export function TestApplicationsTab({ data, reload, candidates }: Props) {
         <div className="flex gap-2 flex-wrap">
           <Btn disabled={busy} onClick={() => setShowImport(true)} primary>Import sheet</Btn>
           <Btn disabled={busy || data.applications.length === 0 || data.members.length === 0} onClick={randomize}>Randomize assignments</Btn>
-          <Btn disabled={busy} onClick={loadMock}>Load mock data</Btn>
-          <Btn disabled={busy || data.assignments.length === 0} onClick={fillMockRatings}>Fill mock ratings</Btn>
+          <Btn disabled={busy} onClick={loadFromCandidates}>Load candidates</Btn>
           <Btn
             disabled={busy}
             danger

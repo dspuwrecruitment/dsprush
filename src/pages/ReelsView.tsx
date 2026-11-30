@@ -56,6 +56,7 @@ export function ReelsView({ listKey, onCommentSubmitted }: ReelsViewProps) {
           onClose={() => setSelected(null)}
           onSubmitted={onCommentSubmitted}
           startInCommentMode
+          allowInterview={listKey === 'demo'}
           fullScreen
         />
       )}

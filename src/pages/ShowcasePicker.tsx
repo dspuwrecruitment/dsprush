@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { DEMO_CANDIDATES } from '../lib/demoData'
+import { fetchCandidates } from '../lib/candidates'
 import { clearInterviews } from '../lib/interviews'
 import { loadRcData, resetRcTestData } from '../lib/rcTest'
-import { seedSampleData } from '../lib/showcaseSeed'
+import { seedApplicationsFromCandidates } from '../lib/showcaseSeed'
 import { RcApp } from './RcApp'
 import { SearchView } from './SearchView'
 
@@ -20,13 +20,9 @@ export function ShowcasePicker() {
   async function load() {
     setBusy(true)
     try {
-      const data = await loadRcData()
-      if (data.applications.length) {
-        setStatus('Sample data is already loaded.')
-      } else {
-        await seedSampleData(data, DEMO_CANDIDATES)
-        setStatus('Sample data loaded.')
-      }
+      const [data, candidates] = await Promise.all([loadRcData(), fetchCandidates('demo')])
+      const added = await seedApplicationsFromCandidates(data, candidates)
+      setStatus(added ? `Added ${added} candidates as applications.` : 'Every candidate is already loaded.')
     } catch (e) {
       setStatus(e instanceof Error ? e.message : 'Something went wrong')
     }
@@ -34,12 +30,12 @@ export function ShowcasePicker() {
   }
 
   async function reset() {
-    if (!confirm('Clear all sample applications, reviewers, scores and interviews? Real data is not touched.')) return
+    if (!confirm('Clear all test applications, reviewers, scores and interviews? Your real candidates are not touched.')) return
     setBusy(true)
     try {
       await resetRcTestData()
       await clearInterviews()
-      setStatus('Sample data cleared.')
+      setStatus('Test data cleared.')
     } catch (e) {
       setStatus(e instanceof Error ? e.message : 'Something went wrong')
     }
@@ -71,7 +67,7 @@ export function ShowcasePicker() {
         <div className="flex flex-col items-center gap-2">
           <div className="flex gap-4">
             <button disabled={busy} onClick={load} className="text-sm font-medium text-zinc-300 hover:text-white disabled:opacity-50">
-              {busy ? 'Working…' : 'Load sample data'}
+              {busy ? 'Working…' : 'Load candidates'}
             </button>
             <button disabled={busy} onClick={reset} className="text-sm text-zinc-500 hover:text-zinc-300 disabled:opacity-50">
               Reset

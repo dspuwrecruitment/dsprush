@@ -92,6 +92,7 @@ export function SearchView({ listKey, onSwitchList, filter, onClearFilter, onCom
       {selected && (
         <CandidateModal
           candidate={selected}
+          allowInterview={listKey === 'demo'}
           onClose={() => setSelected(null)}
           onSubmitted={onCommentSubmitted}
         />
