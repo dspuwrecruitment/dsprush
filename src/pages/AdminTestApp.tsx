@@ -7,8 +7,12 @@ import type { Candidate } from '../lib/types'
 import { TestCandidatesTab } from './admin-test/TestCandidatesTab'
 import { TestSubmittersTab } from './admin-test/TestSubmittersTab'
 import { TestCommentsTab } from './admin-test/TestCommentsTab'
+import { TestRcMembersTab } from './admin-test/TestRcMembersTab'
+import { TestApplicationsTab } from './admin-test/TestApplicationsTab'
+import { TestRankingsTab } from './admin-test/TestRankingsTab'
+import { useRcData } from '../lib/useRcData'
 
-type Tab = 'candidates' | 'submitters' | 'comments'
+type Tab = 'candidates' | 'submitters' | 'comments' | 'applications' | 'rc' | 'rankings'
 
 /**
  * Sandbox copy of the SVP View. Runs entirely on the fake Test candidates and
@@ -21,6 +25,7 @@ export function AdminTestApp() {
   const [submitters, setSubmitters] = useState<DemoSubmitter[]>(DEMO_SUBMITTERS)
   const [comments, setComments] = useState<DemoComment[]>([])
   const [loading, setLoading] = useState(true)
+  const rc = useRcData()
 
   useEffect(() => {
     fetchCandidates('demo').then((c) => {
@@ -47,6 +52,9 @@ export function AdminTestApp() {
           <TabButton label="Candidates" active={tab === 'candidates'} onClick={() => setTab('candidates')} />
           <TabButton label="Submitters" active={tab === 'submitters'} onClick={() => setTab('submitters')} />
           <TabButton label="Comments" active={tab === 'comments'} onClick={() => setTab('comments')} />
+          <TabButton label="Applications" active={tab === 'applications'} onClick={() => setTab('applications')} />
+          <TabButton label="RC Members" active={tab === 'rc'} onClick={() => setTab('rc')} />
+          <TabButton label="Rankings" active={tab === 'rankings'} onClick={() => setTab('rankings')} />
         </nav>
       </header>
 
@@ -61,6 +69,12 @@ export function AdminTestApp() {
             {tab === 'submitters' && (
               <TestSubmittersTab submitters={submitters} setSubmitters={setSubmitters} setComments={setComments} />
             )}
+            {(tab === 'applications' || tab === 'rc' || tab === 'rankings') && rc.error && (
+              <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2 mb-4">{rc.error}</p>
+            )}
+            {tab === 'applications' && <TestApplicationsTab data={rc.data} reload={rc.reload} />}
+            {tab === 'rc' && <TestRcMembersTab data={rc.data} reload={rc.reload} />}
+            {tab === 'rankings' && <TestRankingsTab data={rc.data} />}
             {tab === 'comments' && (
               <TestCommentsTab comments={comments} setComments={setComments} candidates={candidates} submitters={submitters} />
             )}

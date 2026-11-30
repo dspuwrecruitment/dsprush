@@ -5,6 +5,7 @@ import { SearchView } from './SearchView'
 import { LeaderboardView } from './LeaderboardView'
 import { MetricsView } from './MetricsView'
 import { ReelsView } from './ReelsView'
+import { RcApp } from './RcApp'
 import { CANDIDATE_LISTS, type CandidateFilter, type ViewList } from '../lib/types'
 import { DEMO_PASSWORD, isDemoUnlocked, unlockDemo } from '../lib/auth'
 
@@ -13,7 +14,8 @@ export function MainApp() {
   const [tab, setTab] = useState<'search' | 'reels' | 'metrics' | 'leaderboard'>('search')
   const [refreshKey, setRefreshKey] = useState(0)
   const [filter, setFilter] = useState<CandidateFilter | null>(null)
-  const [askingDemoPw, setAskingDemoPw] = useState(false)
+  const [askingDemoPw, setAskingDemoPw] = useState<'demo' | 'rc' | null>(null)
+  const [rcMode, setRcMode] = useState(false)
   const [demoPw, setDemoPw] = useState('')
   const [demoPwError, setDemoPwError] = useState(false)
 
@@ -24,25 +26,30 @@ export function MainApp() {
     setTab('search')
   }
 
-  function chooseDemo() {
-    if (isDemoUnlocked()) {
-      setListKey('demo')
-    } else {
-      setAskingDemoPw(true)
-    }
+  function enter(target: 'demo' | 'rc') {
+    if (target === 'rc') setRcMode(true)
+    else setListKey('demo')
+  }
+
+  function chooseTest(target: 'demo' | 'rc') {
+    if (isDemoUnlocked()) enter(target)
+    else setAskingDemoPw(target)
   }
 
   function submitDemoPw(e: FormEvent) {
     e.preventDefault()
     if (demoPw === DEMO_PASSWORD) {
       unlockDemo()
-      setAskingDemoPw(false)
+      const target = askingDemoPw ?? 'demo'
+      setAskingDemoPw(null)
       setDemoPw('')
-      setListKey('demo')
+      enter(target)
     } else {
       setDemoPwError(true)
     }
   }
+
+  if (rcMode) return <RcApp onExit={() => setRcMode(false)} />
 
   if (!listKey) {
     return (
@@ -64,10 +71,16 @@ export function MainApp() {
               </button>
             ))}
             <button
-              onClick={chooseDemo}
+              onClick={() => chooseTest('demo')}
               className="bg-white rounded-xl border border-zinc-200 px-5 py-4 text-left hover:bg-zinc-50 active:bg-zinc-100 transition-colors"
             >
               <p className="text-base font-semibold text-zinc-900">Test</p>
+            </button>
+            <button
+              onClick={() => chooseTest('rc')}
+              className="bg-white rounded-xl border border-zinc-200 px-5 py-4 text-left hover:bg-zinc-50 active:bg-zinc-100 transition-colors"
+            >
+              <p className="text-base font-semibold text-zinc-900">RC Review (Test)</p>
             </button>
             {askingDemoPw && (
               <form onSubmit={submitDemoPw} className="bg-white rounded-xl border border-zinc-200 p-4 flex flex-col gap-3">
