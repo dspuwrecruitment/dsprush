@@ -106,7 +106,7 @@ export function MainApp() {
           <ReelsView listKey={listKey} onCommentSubmitted={() => setRefreshKey((k) => k + 1)} />
         </div>
       )}
-      {tab === 'metrics' && <MetricsView />}
+      {tab === 'metrics' && <MetricsView listKey={listKey} />}
       {tab === 'leaderboard' && <LeaderboardView listKey={listKey} refreshKey={refreshKey} />}
       <BottomNav tab={tab} onChange={setTab} />
     </div>

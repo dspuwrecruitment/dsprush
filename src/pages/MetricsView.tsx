@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { DonutChart, type ChartBucket } from '../components/DonutChart'
+import { classStanding } from '../lib/classStanding'
+import { fetchCandidates } from '../lib/candidates'
+import type { ViewList } from '../lib/types'
 
 interface MetricCandidate {
   major: string | null
@@ -10,7 +13,9 @@ interface MetricCandidate {
 
 function gradLabel(c: MetricCandidate): string {
   if (!c.grad_quarter && !c.grad_year) return 'Not set'
-  return [c.grad_quarter, c.grad_year].filter(Boolean).join(' ')
+  const base = [c.grad_quarter, c.grad_year].filter(Boolean).join(' ')
+  const standing = classStanding(c.grad_year)
+  return standing ? `${base} (${standing})` : base
 }
 
 // Calendar order within a labeled year, e.g. Winter 2027 < Spring 2027 < Summer 2027 < Fall 2027 < Winter 2028.
@@ -44,26 +49,30 @@ function foldBuckets(buckets: ChartBucket[], maxSlices = 6): ChartBucket[] {
   return notSet ? [...folded, notSet] : folded
 }
 
-export function MetricsView() {
+export function MetricsView({ listKey }: { listKey: ViewList }) {
   const [candidates, setCandidates] = useState<MetricCandidate[]>([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     let cancelled = false
     setLoading(true)
-    supabase
-      .from('candidates')
-      .select('major, grad_quarter, grad_year')
-      .eq('is_rush_candidate', true)
-      .then(({ data }) => {
-        if (cancelled) return
-        setCandidates(data ?? [])
-        setLoading(false)
-      })
+    const request: PromiseLike<MetricCandidate[]> =
+      listKey === 'demo'
+        ? fetchCandidates('demo')
+        : supabase
+            .from('candidates')
+            .select('major, grad_quarter, grad_year')
+            .eq('is_rush_candidate', true)
+            .then(({ data }) => data ?? [])
+    request.then((rows) => {
+      if (cancelled) return
+      setCandidates(rows)
+      setLoading(false)
+    })
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [listKey])
 
   const gradBuckets = useMemo(() => {
     const folded = foldBuckets(buildBuckets(candidates.map(gradLabel)))
@@ -79,7 +88,7 @@ export function MetricsView() {
     <div className="page-container pt-4 pb-24">
       <div className="pt-[env(safe-area-inset-top)]">
         <h1 className="text-xl font-bold text-zinc-900">Metrics</h1>
-        <p className="text-xs text-zinc-500 mb-4">Candidates</p>
+        <p className="text-xs text-zinc-500 mb-4">{listKey === 'demo' ? 'Test' : 'Candidates'}</p>
       </div>
 
       <div className="rounded-lg bg-white border border-zinc-200 p-4 mb-5">
