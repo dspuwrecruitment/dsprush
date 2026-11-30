@@ -54,6 +54,7 @@ export default function App() {
                 title="Recruitment Preview"
                 subtitle="Preview access only"
                 correctPassword={DEMO_PASSWORD}
+                background="bg-black"
                 isUnlocked={isDemoUnlocked}
                 onUnlock={unlockDemo}
               >

@@ -80,7 +80,7 @@ function Shell({
   children: React.ReactNode
 }) {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-zinc-900 px-6 py-10 safe-top safe-bottom">
+    <div className="min-h-screen flex items-center justify-center bg-black px-6 py-10 safe-top safe-bottom">
       <div className="w-full max-w-sm flex flex-col gap-6">
         <div className="text-center">
           <p className="text-xs font-semibold tracking-widest text-zinc-500 uppercase mb-1">Delta Sigma Pi</p>

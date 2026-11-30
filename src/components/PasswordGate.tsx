@@ -4,6 +4,7 @@ interface PasswordGateProps {
   title: string
   subtitle?: string
   correctPassword: string
+  background?: string
   isUnlocked: () => boolean
   onUnlock: () => void
   children: ReactNode
@@ -13,6 +14,7 @@ export function PasswordGate({
   title,
   subtitle,
   correctPassword,
+  background = 'bg-zinc-900',
   isUnlocked,
   onUnlock,
   children,
@@ -34,7 +36,7 @@ export function PasswordGate({
   if (unlocked) return <>{children}</>
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-zinc-900 px-6 safe-top safe-bottom">
+    <div className={`min-h-screen flex items-center justify-center ${background} px-6 safe-top safe-bottom`}>
       <form onSubmit={handleSubmit} className="w-full max-w-sm flex flex-col gap-6">
         <div className="text-center">
           <p className="text-xs font-semibold tracking-widest text-zinc-500 uppercase mb-1">Delta Sigma Pi</p>
