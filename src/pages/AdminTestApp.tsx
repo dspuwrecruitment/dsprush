@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ChevronLeftIcon } from '../components/icons'
 import { fetchCandidates } from '../lib/candidates'
@@ -27,6 +27,8 @@ export function AdminTestApp() {
   const [comments, setComments] = useState<DemoComment[]>([])
   const [loading, setLoading] = useState(true)
   const rc = useRcData()
+  const [focusApp, setFocusApp] = useState<string | null>(null)
+  const clearFocus = useCallback(() => setFocusApp(null), [])
 
   useEffect(() => {
     fetchCandidates('demo').then((c) => {
@@ -73,9 +75,15 @@ export function AdminTestApp() {
             {(tab === 'applications' || tab === 'rc' || tab === 'rankings') && rc.error && (
               <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2 mb-4">{rc.error}</p>
             )}
-            {tab === 'applications' && <TestApplicationsTab data={rc.data} reload={rc.reload} candidates={candidates} />}
+            {tab === 'applications' && <TestApplicationsTab data={rc.data} reload={rc.reload} candidates={candidates} focusId={focusApp} onFocused={clearFocus} />}
             {tab === 'rc' && <TestRcMembersTab data={rc.data} reload={rc.reload} />}
-            {tab === 'rankings' && <TestRankingsTab data={rc.data} />}
+            {tab === 'rankings' && <TestRankingsTab
+                data={rc.data}
+                onOpenApplication={(id) => {
+                  setFocusApp(id)
+                  setTab('applications')
+                }}
+              />}
             {tab === 'holistic' && <TestHolisticTab candidates={candidates} rc={rc.data} />}
             {tab === 'comments' && (
               <TestCommentsTab comments={comments} setComments={setComments} candidates={candidates} submitters={submitters} />

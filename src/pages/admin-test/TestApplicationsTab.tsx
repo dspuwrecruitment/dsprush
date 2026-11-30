@@ -1,5 +1,4 @@
-import { useState } from 'react'
-import { useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { mapRows } from '../../lib/rcImport'
 import type { Candidate } from '../../lib/types'
 import { seedApplicationsFromCandidates } from '../../lib/showcaseSeed'
@@ -22,9 +21,12 @@ interface Props {
   data: RcData
   reload: () => Promise<void>
   candidates: Candidate[]
+  /** Application to open and scroll to (e.g. from App Rankings). */
+  focusId?: string | null
+  onFocused?: () => void
 }
 
-export function TestApplicationsTab({ data, reload, candidates }: Props) {
+export function TestApplicationsTab({ data, reload, candidates, focusId, onFocused }: Props) {
   const match = useMemo(() => matchApplications(candidates, data.applications), [candidates, data.applications])
   const matchedTo = useMemo(() => {
     const m = new Map<string, Candidate>()
@@ -38,6 +40,18 @@ export function TestApplicationsTab({ data, reload, candidates }: Props) {
   const [message, setMessage] = useState('')
   const [showImport, setShowImport] = useState(false)
   const [expanded, setExpanded] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!focusId) return
+    setExpanded(focusId)
+    setQuery('')
+    // Wait a frame so the row exists before scrolling to it.
+    const t = setTimeout(() => {
+      document.getElementById(`app-row-${focusId}`)?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+      onFocused?.()
+    }, 50)
+    return () => clearTimeout(t)
+  }, [focusId, onFocused])
   const [query, setQuery] = useState('')
 
   async function run(fn: () => Promise<string | void>) {
@@ -179,7 +193,7 @@ function AppRow({
 
   return (
     <>
-      <tr className="border-b border-zinc-50 align-top">
+      <tr id={`app-row-${app.id}`} className="border-b border-zinc-50 align-top">
         <td className="px-4 py-2 font-mono text-xs text-zinc-500">{app.code}</td>
         <td className="px-4 py-2">
           <p className="font-medium text-zinc-800">{app.first_name} {app.last_name}</p>

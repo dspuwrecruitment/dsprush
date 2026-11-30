@@ -5,7 +5,7 @@ import { buildRankings, REVIEWS_PER_APPLICATION, type RcData } from '../../lib/r
 // App Rankings: same table layout as Holistic Review, but for the RC's
 // application scores. Plain average of the scores each applicant received.
 
-export function TestRankingsTab({ data }: { data: RcData }) {
+export function TestRankingsTab({ data, onOpenApplication }: { data: RcData; onOpenApplication: (applicationId: string) => void }) {
   const rows = useMemo(() => buildRankings(data), [data])
   const [expanded, setExpanded] = useState<string | null>(null)
   const scoredCount = rows.filter((r) => r.average != null).length
@@ -32,6 +32,7 @@ export function TestRankingsTab({ data }: { data: RcData }) {
               <th className="px-3 py-2.5 font-medium text-right">GPA</th>
               <th className="px-3 py-2.5 font-medium">Major</th>
               <th className="px-3 py-2.5 font-medium text-right"># Reviews</th>
+              <th className="px-3 py-2.5" />
             </tr>
           </thead>
           <tbody>
@@ -57,10 +58,21 @@ export function TestRankingsTab({ data }: { data: RcData }) {
                     <td className="px-3 py-2 text-right text-zinc-500">
                       {r.scores.length}/{REVIEWS_PER_APPLICATION}
                     </td>
+                    <td className="px-3 py-2">
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          onOpenApplication(a.id)
+                        }}
+                        className="text-xs font-medium text-indigo-600 hover:text-indigo-700"
+                      >
+                        View application ›
+                      </button>
+                    </td>
                   </tr>
                   {expanded === a.id && (
                     <tr className="border-b border-zinc-100 bg-zinc-50">
-                      <td colSpan={11} className="px-4 py-3">
+                      <td colSpan={12} className="px-4 py-3">
                         {r.scores.length === 0 ? (
                           <p className="text-sm text-zinc-400">No scores yet.</p>
                         ) : (
