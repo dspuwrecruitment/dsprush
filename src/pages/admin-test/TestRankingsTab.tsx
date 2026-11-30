@@ -1,18 +1,51 @@
 import { Fragment, useMemo, useState } from 'react'
 import { fmt, heat } from '../../lib/scoreFormat'
+import { mockAllScores } from '../../lib/mockScores'
 import { buildRankings, REVIEWS_PER_APPLICATION, type RcData } from '../../lib/rcTest'
+import type { Candidate } from '../../lib/types'
 
 // App Rankings: same table layout as Holistic Review, but for the RC's
 // application scores. Plain average of the scores each applicant received.
 
-export function TestRankingsTab({ data, onOpenApplication }: { data: RcData; onOpenApplication: (applicationId: string) => void }) {
+export function TestRankingsTab({
+  data,
+  candidates,
+  reload,
+  onOpenApplication,
+}: {
+  data: RcData
+  candidates: Candidate[]
+  reload: () => Promise<void>
+  onOpenApplication: (applicationId: string) => void
+}) {
+  const [busy, setBusy] = useState(false)
+  const [message, setMessage] = useState('')
+
+  async function mock() {
+    if (!confirm('Fill in random scores for everyone? Existing scores are kept; only gaps are filled.')) return
+    setBusy(true)
+    try {
+      setMessage(await mockAllScores(data, candidates))
+      await reload()
+    } catch (e) {
+      setMessage(e instanceof Error ? e.message : 'Something went wrong')
+    }
+    setBusy(false)
+  }
+
   const rows = useMemo(() => buildRankings(data), [data])
   const [expanded, setExpanded] = useState<string | null>(null)
   const scoredCount = rows.filter((r) => r.average != null).length
 
   return (
     <div>
-      <h2 className="text-lg font-semibold text-zinc-900 mb-1">App Rankings</h2>
+      <div className="flex items-center justify-between gap-3 flex-wrap mb-1">
+        <h2 className="text-lg font-semibold text-zinc-900">App Rankings</h2>
+        <button disabled={busy} onClick={mock} className="px-3.5 py-2 rounded-lg border border-zinc-300 bg-white text-sm font-medium text-zinc-700 hover:bg-zinc-50 disabled:opacity-50">
+          {busy ? 'Working…' : 'Mock Data'}
+        </button>
+      </div>
+      {message && <p className="text-sm text-indigo-700 bg-indigo-50 border border-indigo-100 rounded-lg px-3 py-2 mb-3">{message}</p>}
       <p className="text-sm text-zinc-500 mb-4">
         Plain average of the RC scores, highest first. {scoredCount}/{rows.length} applicants have at least one score. Rows with fewer than{' '}
         {REVIEWS_PER_APPLICATION} scores are still waiting on reviewers. Click a row to see who gave which score.

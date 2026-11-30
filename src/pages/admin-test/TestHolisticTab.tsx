@@ -9,6 +9,7 @@ import {
   type Interview,
 } from '../../lib/interviews'
 import { fmt, heat } from '../../lib/scoreFormat'
+import { mockAllScores } from '../../lib/mockScores'
 import { buildRankings, matchApplications, type RcData } from '../../lib/rcTest'
 import type { Candidate } from '../../lib/types'
 
@@ -16,7 +17,8 @@ import type { Candidate } from '../../lib/types'
 // Rows are the Test candidates; APP comes from the RC review averages and
 // GPA / Rushed Prior from the matched application (paired by name).
 
-export function TestHolisticTab({ candidates, rc }: { candidates: Candidate[]; rc: RcData }) {
+export function TestHolisticTab({ candidates, rc, reloadRc }: { candidates: Candidate[]; rc: RcData; reloadRc: () => Promise<void> }) {
+  const [message, setMessage] = useState('')
   const [interviews, setInterviews] = useState<Interview[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -67,6 +69,19 @@ export function TestHolisticTab({ candidates, rc }: { candidates: Candidate[]; r
         <h2 className="text-lg font-semibold text-zinc-900">Holistic Review</h2>
         <div className="flex gap-2">
           <button
+            disabled={busy}
+            onClick={() =>
+              confirm('Fill in random scores for everyone? Existing scores and interviews are kept; only gaps are filled.') &&
+              run(async () => {
+                setMessage(await mockAllScores(rc, candidates))
+                await reloadRc()
+              })
+            }
+            className="px-3.5 py-2 rounded-lg border border-zinc-300 bg-white text-sm font-medium text-zinc-700 hover:bg-zinc-50 disabled:opacity-50"
+          >
+            {busy ? 'Working…' : 'Mock Data'}
+          </button>
+          <button
             disabled={busy || interviews.length === 0}
             onClick={() => confirm('Delete all test interview feedback?') && run(clearInterviews)}
             className="px-3.5 py-2 rounded-lg border border-red-200 bg-white text-sm font-medium text-red-600 hover:bg-red-50 disabled:opacity-50"
@@ -79,6 +94,8 @@ export function TestHolisticTab({ candidates, rc }: { candidates: Candidate[]; r
         Sorted by overall interview score. Each score is weighted by how many interviews were submitted ({interviews.length} so far). APP, GPA and
         Rushed Prior come from the application matched by email, then name. Click a row to see each submission.
       </p>
+
+      {message && <p className="text-sm text-indigo-700 bg-indigo-50 border border-indigo-100 rounded-lg px-3 py-2 mb-4">{message}</p>}
 
       {match.unmatched.length > 0 && (
         <p className="text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mb-4">

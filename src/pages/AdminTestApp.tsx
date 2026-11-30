@@ -39,8 +39,8 @@ export function AdminTestApp() {
 
   return (
     <div className="min-h-screen bg-zinc-50">
-      <header className="bg-white border-b border-zinc-200 px-4 sm:px-6 py-4">
-        <div className="max-w-5xl xl:max-w-7xl mx-auto flex items-center justify-between">
+      <header className="bg-white border-b border-zinc-200 px-4 sm:px-6 lg:px-8 py-4">
+        <div className="max-w-[1800px] mx-auto flex items-center justify-between">
           <div>
             <p className="text-xs text-amber-600 font-semibold">TEST · fake data, resets on refresh</p>
             <h1 className="text-xl font-bold text-zinc-900">Test SVP View</h1>
@@ -50,7 +50,7 @@ export function AdminTestApp() {
             Back to roles
           </Link>
         </div>
-        <nav className="max-w-5xl xl:max-w-7xl mx-auto flex gap-1 mt-4 overflow-x-auto">
+        <nav className="max-w-[1800px] mx-auto flex gap-1 mt-4 overflow-x-auto">
           <TabButton label="Candidates" active={tab === 'candidates'} onClick={() => setTab('candidates')} />
           <TabButton label="Submitters" active={tab === 'submitters'} onClick={() => setTab('submitters')} />
           <TabButton label="Comments" active={tab === 'comments'} onClick={() => setTab('comments')} />
@@ -61,7 +61,7 @@ export function AdminTestApp() {
         </nav>
       </header>
 
-      <main className="max-w-5xl xl:max-w-7xl mx-auto px-4 sm:px-6 py-6">
+      <main className="max-w-[1800px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
         {loading ? (
           <p className="text-sm text-zinc-400">Loading…</p>
         ) : (
@@ -79,12 +79,14 @@ export function AdminTestApp() {
             {tab === 'rc' && <TestRcMembersTab data={rc.data} reload={rc.reload} />}
             {tab === 'rankings' && <TestRankingsTab
                 data={rc.data}
+                candidates={candidates}
+                reload={rc.reload}
                 onOpenApplication={(id) => {
                   setFocusApp(id)
                   setTab('applications')
                 }}
               />}
-            {tab === 'holistic' && <TestHolisticTab candidates={candidates} rc={rc.data} />}
+            {tab === 'holistic' && <TestHolisticTab candidates={candidates} rc={rc.data} reloadRc={rc.reload} />}
             {tab === 'comments' && (
               <TestCommentsTab comments={comments} setComments={setComments} candidates={candidates} submitters={submitters} />
             )}
