@@ -54,7 +54,7 @@ export function AdminTestApp() {
           <TabButton label="Comments" active={tab === 'comments'} onClick={() => setTab('comments')} />
           <TabButton label="Applications" active={tab === 'applications'} onClick={() => setTab('applications')} />
           <TabButton label="RC Members" active={tab === 'rc'} onClick={() => setTab('rc')} />
-          <TabButton label="Rankings" active={tab === 'rankings'} onClick={() => setTab('rankings')} />
+          <TabButton label="App Rankings" active={tab === 'rankings'} onClick={() => setTab('rankings')} />
           <TabButton label="Holistic Review" active={tab === 'holistic'} onClick={() => setTab('holistic')} />
         </nav>
       </header>

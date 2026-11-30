@@ -8,21 +8,13 @@ import {
   summarizeInterviews,
   type Interview,
 } from '../../lib/interviews'
+import { fmt, heat } from '../../lib/scoreFormat'
 import { buildRankings, matchApplications, type RcData } from '../../lib/rcTest'
 import type { Candidate } from '../../lib/types'
 
 // Holistic Review: the automated version of the SVP's manual interview sheet.
 // Rows are the Test candidates; APP comes from the RC review averages and
 // GPA / Rushed Prior from the matched application (paired by name).
-
-const fmt = (v: number | null) => (v == null ? '—' : v.toFixed(2).replace(/\.?0+$/, ''))
-
-// Soft red -> yellow -> green fill for a 1-5 score.
-function heat(v: number | null): string | undefined {
-  if (v == null) return undefined
-  const t = Math.min(1, Math.max(0, (v - 1) / 4))
-  return `hsl(${Math.round(t * 120)} 60% 85%)`
-}
 
 export function TestHolisticTab({ candidates, rc }: { candidates: Candidate[]; rc: RcData }) {
   const [interviews, setInterviews] = useState<Interview[]>([])

@@ -1,61 +1,81 @@
-import { useMemo } from 'react'
+import { Fragment, useMemo, useState } from 'react'
+import { fmt, heat } from '../../lib/scoreFormat'
 import { buildRankings, REVIEWS_PER_APPLICATION, type RcData } from '../../lib/rcTest'
+
+// App Rankings: same table layout as Holistic Review, but for the RC's
+// application scores. Plain average of the scores each applicant received.
 
 export function TestRankingsTab({ data }: { data: RcData }) {
   const rows = useMemo(() => buildRankings(data), [data])
+  const [expanded, setExpanded] = useState<string | null>(null)
   const scoredCount = rows.filter((r) => r.average != null).length
 
   return (
     <div>
-      <h2 className="text-lg font-semibold text-zinc-900 mb-1">Rankings</h2>
+      <h2 className="text-lg font-semibold text-zinc-900 mb-1">App Rankings</h2>
       <p className="text-sm text-zinc-500 mb-4">
-        Plain average of the RC scores, highest first, with who gave each score. {scoredCount}/{rows.length} applicants have at least one score.
-        Rows marked partial are still waiting on reviewers and may move.
+        Plain average of the RC scores, highest first. {scoredCount}/{rows.length} applicants have at least one score. Rows with fewer than{' '}
+        {REVIEWS_PER_APPLICATION} scores are still waiting on reviewers. Click a row to see who gave which score.
       </p>
       <div className="overflow-x-auto rounded-lg border border-zinc-200 bg-white">
-        <table className="w-full text-sm">
+        <table className="w-full text-sm whitespace-nowrap">
           <thead>
             <tr className="border-b border-zinc-200 text-left text-zinc-500">
-              <th className="px-4 py-2.5 font-medium w-12">#</th>
-              <th className="px-4 py-2.5 font-medium">Applicant</th>
-              <th className="px-4 py-2.5 font-medium">Major</th>
-              <th className="px-4 py-2.5 font-medium">GPA</th>
-              <th className="px-4 py-2.5 font-medium">Rushed prior?</th>
-              <th className="px-4 py-2.5 font-medium">Scores</th>
-              <th className="px-4 py-2.5 font-medium">Avg</th>
+              <th className="px-3 py-2.5 font-medium w-10">#</th>
+              <th className="px-3 py-2.5 font-medium">Name</th>
+              <th className="px-3 py-2.5 font-medium">Grad Date</th>
+              <th className="px-3 py-2.5 font-medium text-right">Score 1</th>
+              <th className="px-3 py-2.5 font-medium text-right">Score 2</th>
+              <th className="px-3 py-2.5 font-medium text-right">Score 3</th>
+              <th className="px-3 py-2.5 font-medium text-right">APP</th>
+              <th className="px-3 py-2.5 font-medium">Rushed Prior?</th>
+              <th className="px-3 py-2.5 font-medium text-right">GPA</th>
+              <th className="px-3 py-2.5 font-medium">Major</th>
+              <th className="px-3 py-2.5 font-medium text-right"># Reviews</th>
             </tr>
           </thead>
           <tbody>
             {rows.map((r, i) => {
-              const partial = r.scores.length < REVIEWS_PER_APPLICATION
+              const a = r.application
+              const grad = [a.grad_date, a.year_in_school && `(${a.year_in_school})`].filter(Boolean).join(' ')
               return (
-                <tr key={r.application.id} className="border-b border-zinc-50">
-                  <td className="px-4 py-2 text-zinc-400">{r.average != null ? i + 1 : '—'}</td>
-                  <td className="px-4 py-2">
-                    <p className="font-medium text-zinc-800">{r.application.first_name} {r.application.last_name}</p>
-                    <p className="text-xs text-zinc-400 font-mono">{r.application.code}</p>
-                  </td>
-                  <td className="px-4 py-2 text-zinc-600">{r.application.major || '—'}</td>
-                  <td className="px-4 py-2 text-zinc-600">{r.application.gpa || '—'}</td>
-                  <td className="px-4 py-2 text-zinc-600">{r.application.rushed_prior || '—'}</td>
-                  <td className="px-4 py-2 whitespace-nowrap">
-                    {r.scores.length ? (
-                      <span className="text-zinc-800">
-                        {r.scores.map((s, k) => (
-                          <span key={k}>
-                            {k > 0 && <span className="text-zinc-300"> · </span>}
-                            <span className="font-semibold">{s.rating}</span>
-                            <span className="text-xs text-zinc-400"> {s.memberName}</span>
-                          </span>
-                        ))}
-                      </span>
-                    ) : (
-                      <span className="text-zinc-300">—</span>
-                    )}
-                    {r.scores.length > 0 && partial && <span className="ml-2 text-xs text-amber-600">partial {r.scores.length}/{REVIEWS_PER_APPLICATION}</span>}
-                  </td>
-                  <td className="px-4 py-2 font-semibold text-zinc-900">{r.average != null ? r.average.toFixed(2) : '—'}</td>
-                </tr>
+                <Fragment key={a.id}>
+                  <tr onClick={() => setExpanded(expanded === a.id ? null : a.id)} className="border-b border-zinc-50 cursor-pointer hover:bg-zinc-50">
+                    <td className="px-3 py-2 text-zinc-400">{r.average != null ? i + 1 : '—'}</td>
+                    <td className="px-3 py-2 font-semibold text-zinc-900">
+                      {a.first_name} {a.last_name}
+                      <span className="ml-2 text-xs font-normal text-zinc-400">{a.code}</span>
+                    </td>
+                    <td className="px-3 py-2 text-zinc-600">{grad || '—'}</td>
+                    {Array.from({ length: REVIEWS_PER_APPLICATION }, (_, k) => (
+                      <Score key={k} v={r.scores[k]?.rating ?? null} />
+                    ))}
+                    <Score v={r.average} bold />
+                    <td className="px-3 py-2 text-zinc-600">{a.rushed_prior ?? '—'}</td>
+                    <td className="px-3 py-2 text-right text-zinc-600">{a.gpa ?? '—'}</td>
+                    <td className="px-3 py-2 text-zinc-600">{a.major || '—'}</td>
+                    <td className="px-3 py-2 text-right text-zinc-500">
+                      {r.scores.length}/{REVIEWS_PER_APPLICATION}
+                    </td>
+                  </tr>
+                  {expanded === a.id && (
+                    <tr className="border-b border-zinc-100 bg-zinc-50">
+                      <td colSpan={11} className="px-4 py-3">
+                        {r.scores.length === 0 ? (
+                          <p className="text-sm text-zinc-400">No scores yet.</p>
+                        ) : (
+                          <div className="flex flex-wrap gap-2">
+                            {r.scores.map((s, k) => (
+                              <span key={k} className="rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-sm text-zinc-700">
+                                {s.memberName} <span className="font-semibold text-zinc-900">{s.rating}</span>
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </td>
+                    </tr>
+                  )}
+                </Fragment>
               )
             })}
           </tbody>
@@ -63,5 +83,13 @@ export function TestRankingsTab({ data }: { data: RcData }) {
         {rows.length === 0 && <p className="text-sm text-zinc-400 px-4 py-6">No applications yet.</p>}
       </div>
     </div>
+  )
+}
+
+function Score({ v, bold }: { v: number | null; bold?: boolean }) {
+  return (
+    <td className={`px-3 py-2 text-right tabular-nums ${bold ? 'font-semibold' : ''} text-zinc-900`} style={{ backgroundColor: heat(v) }}>
+      {fmt(v)}
+    </td>
   )
 }
