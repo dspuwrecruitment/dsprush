@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useMemo } from 'react'
-import { parseCsv } from '../../lib/csv'
+import { mapRows } from '../../lib/rcImport'
 import type { Candidate } from '../../lib/types'
 import { buildMockApplications, MOCK_RC_MEMBERS } from '../../lib/rcMock'
 import {
@@ -306,58 +306,6 @@ function ApplicationAnswers({ app }: { app: RcApplication }) {
       ))}
     </dl>
   )
-}
-
-// Header keyword -> field. First match wins, so order matters.
-const COLUMN_RULES: [keyof RcApplicationInput | 'full_name', RegExp][] = [
-  ['year_in_school', /year in school/i],
-  ['grad_date', /graduate/i],
-  ['major', /major/i],
-  ['involvements', /involvement/i],
-  ['q_communities', /communit/i],
-  ['q_goal', /goal/i],
-  ['q_why', /why do you want/i],
-  ['gpa', /gpa/i],
-  ['rushed_prior', /rushed/i],
-  ['email', /e-?mail/i],
-  ['first_name', /first/i],
-  ['last_name', /last/i],
-  ['full_name', /^name$|full name/i],
-]
-
-function mapRows(text: string): { inputs: RcApplicationInput[]; unmapped: string[] } {
-  const delimiter = text.split('\n', 1)[0].includes('\t') ? '\t' : ','
-  const [header, ...body] = parseCsv(text, delimiter)
-  if (!header) return { inputs: [], unmapped: [] }
-  const index = new Map<string, number>()
-  const unmapped: string[] = []
-  header.forEach((h, i) => {
-    const rule = COLUMN_RULES.find(([key, re]) => !index.has(key) && re.test(h))
-    if (rule) index.set(rule[0], i)
-    else unmapped.push(h)
-  })
-  const get = (row: string[], key: string) => {
-    const i = index.get(key)
-    return i == null ? null : row[i]?.trim() || null
-  }
-  const inputs = body.map((row) => {
-    const full = get(row, 'full_name')
-    return {
-      first_name: get(row, 'first_name') ?? full?.split(' ')[0] ?? '',
-      last_name: get(row, 'last_name') ?? full?.split(' ').slice(1).join(' ') ?? '',
-      email: get(row, 'email'),
-      year_in_school: get(row, 'year_in_school'),
-      grad_date: get(row, 'grad_date'),
-      major: get(row, 'major'),
-      involvements: get(row, 'involvements'),
-      q_communities: get(row, 'q_communities'),
-      q_goal: get(row, 'q_goal'),
-      q_why: get(row, 'q_why'),
-      gpa: get(row, 'gpa'),
-      rushed_prior: get(row, 'rushed_prior'),
-    }
-  })
-  return { inputs, unmapped }
 }
 
 function ImportModal({ onClose, onImport }: { onClose: () => void; onImport: (rows: RcApplicationInput[]) => void }) {

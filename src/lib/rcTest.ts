@@ -27,7 +27,8 @@ export interface RcApplication {
   candidate_key: string | null
 }
 
-export type RcApplicationInput = Omit<RcApplication, 'id' | 'code' | 'candidate_key'>
+/** `code` is optional: when the sheet has an APP ID we keep it, otherwise one is generated. */
+export type RcApplicationInput = Omit<RcApplication, 'id' | 'code' | 'candidate_key'> & { code?: string | null }
 
 export interface RcPair {
   member_id: string
@@ -120,7 +121,14 @@ export async function addApplications(
   existingCodes: string[],
 ): Promise<RcApplication[]> {
   const taken = new Set(existingCodes)
-  const rows = inputs.map((i) => ({ ...i, code: randomCode(taken) }))
+  const rows = inputs.map((i) => {
+    const wanted = i.code?.trim()
+    if (wanted && !taken.has(wanted)) {
+      taken.add(wanted)
+      return { ...i, code: wanted }
+    }
+    return { ...i, code: randomCode(taken) }
+  })
   const { data, error } = await supabase.from('rctest_applications').insert(rows).select('*')
   fail(error, 'Add applications failed')
   return data ?? []
