@@ -1,8 +1,8 @@
 -- Interview feedback + Holistic Review — TEST tables only (rctest_ prefix, no
 -- foreign keys to real tables). Safe to run after 0005.
 
--- GPA and "rushed prior" come from the application sheet. SVP-only: the RC
--- review screen never selects these columns.
+-- GPA and "rushed prior" come from the application sheet and are visible to
+-- RC reviewers too (only name and email are hidden from them).
 alter table rctest_applications
   add column if not exists gpa text,
   add column if not exists rushed_prior text;

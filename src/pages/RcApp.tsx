@@ -11,6 +11,8 @@ interface AnonApplication {
   year_in_school: string | null
   grad_date: string | null
   major: string | null
+  gpa: string | null
+  rushed_prior: string | null
   involvements: string | null
   q_communities: string | null
   q_goal: string | null
@@ -255,6 +257,8 @@ function ReviewScreen({
     ['Year in school', app.year_in_school],
     ['When do you intend to graduate?', app.grad_date],
     ['Relevant major', app.major],
+    ['GPA', app.gpa],
+    ['Rushed prior?', app.rushed_prior],
     ['What are your involvements on and off campus? Briefly describe your role in each involvement.', app.involvements],
     ['How might your potential contributions to DSP be informed by the communities/groups that have served you?', app.q_communities],
     ['Describe a personal or professional goal you have. Why are you pursuing it? What progress have you made so far?', app.q_goal],

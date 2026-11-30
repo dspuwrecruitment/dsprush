@@ -66,7 +66,7 @@ export function TestRcMembersTab({ data, reload }: Props) {
                   {done}/{assigned} reviewed · {conflictIds.size} conflict{conflictIds.size === 1 ? '' : 's'}
                 </span>
                 <button onClick={() => setOpenId(open ? null : m.id)} className="text-xs font-medium text-indigo-600">
-                  {open ? 'Done' : 'Conflicts'}
+                  {open ? 'Close' : 'Details'}
                 </button>
                 <button
                   onClick={() => confirm(`Remove ${m.name}? Their assignments and reviews are deleted too.`) && run(() => removeMember(m.id))}
@@ -77,6 +77,29 @@ export function TestRcMembersTab({ data, reload }: Props) {
               </div>
               {open && (
                 <div className="mt-3 rounded-lg bg-zinc-50 border border-zinc-200 p-3">
+                  <p className="text-xs font-semibold text-zinc-500 mb-1.5">Assigned applicants</p>
+                  <div className="flex flex-col mb-3">
+                    {data.assignments.filter((x) => x.member_id === m.id).length === 0 && (
+                      <p className="text-sm text-zinc-400">None assigned yet.</p>
+                    )}
+                    {data.assignments
+                      .filter((x) => x.member_id === m.id)
+                      .map((x) => {
+                        const a = data.applications.find((y) => y.id === x.application_id)
+                        const r = data.reviews.find((y) => y.member_id === m.id && y.application_id === x.application_id)
+                        return a ? (
+                          <div key={a.id} className="flex items-center gap-2 py-0.5 text-sm text-zinc-700">
+                            <span className="flex-1">
+                              {a.first_name} {a.last_name} <span className="text-xs text-zinc-400">{a.code}</span>
+                            </span>
+                            <span className={`text-xs ${r?.rating != null ? 'font-semibold text-emerald-700' : 'text-zinc-400'}`}>
+                              {r?.rating != null ? `Scored ${r.rating}` : 'To do'}
+                            </span>
+                          </div>
+                        ) : null
+                      })}
+                  </div>
+                  <p className="text-xs font-semibold text-zinc-500 mb-1.5">Conflicts of interest</p>
                   <input
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}

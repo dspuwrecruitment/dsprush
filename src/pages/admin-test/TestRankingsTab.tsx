@@ -9,7 +9,7 @@ export function TestRankingsTab({ data }: { data: RcData }) {
     <div>
       <h2 className="text-lg font-semibold text-zinc-900 mb-1">Rankings</h2>
       <p className="text-sm text-zinc-500 mb-4">
-        Plain average of the RC scores, highest first. {scoredCount}/{rows.length} applicants have at least one score.
+        Plain average of the RC scores, highest first, with who gave each score. {scoredCount}/{rows.length} applicants have at least one score.
         Rows marked partial are still waiting on reviewers and may move.
       </p>
       <div className="overflow-x-auto rounded-lg border border-zinc-200 bg-white">
@@ -19,6 +19,8 @@ export function TestRankingsTab({ data }: { data: RcData }) {
               <th className="px-4 py-2.5 font-medium w-12">#</th>
               <th className="px-4 py-2.5 font-medium">Applicant</th>
               <th className="px-4 py-2.5 font-medium">Major</th>
+              <th className="px-4 py-2.5 font-medium">GPA</th>
+              <th className="px-4 py-2.5 font-medium">Rushed prior?</th>
               <th className="px-4 py-2.5 font-medium">Scores</th>
               <th className="px-4 py-2.5 font-medium">Avg</th>
             </tr>
@@ -34,10 +36,18 @@ export function TestRankingsTab({ data }: { data: RcData }) {
                     <p className="text-xs text-zinc-400 font-mono">{r.application.code}</p>
                   </td>
                   <td className="px-4 py-2 text-zinc-600">{r.application.major || '—'}</td>
+                  <td className="px-4 py-2 text-zinc-600">{r.application.gpa || '—'}</td>
+                  <td className="px-4 py-2 text-zinc-600">{r.application.rushed_prior || '—'}</td>
                   <td className="px-4 py-2 whitespace-nowrap">
                     {r.scores.length ? (
-                      <span title={r.scores.map((s) => `${s.memberName}: ${s.rating}`).join('\n')} className="font-medium text-zinc-800">
-                        {r.scores.map((s) => s.rating).join(' / ')}
+                      <span className="text-zinc-800">
+                        {r.scores.map((s, k) => (
+                          <span key={k}>
+                            {k > 0 && <span className="text-zinc-300"> · </span>}
+                            <span className="font-semibold">{s.rating}</span>
+                            <span className="text-xs text-zinc-400"> {s.memberName}</span>
+                          </span>
+                        ))}
                       </span>
                     ) : (
                       <span className="text-zinc-300">—</span>

@@ -187,7 +187,12 @@ function AppRow({
         <td className="px-4 py-2 font-mono text-xs text-zinc-500">{app.code}</td>
         <td className="px-4 py-2">
           <p className="font-medium text-zinc-800">{app.first_name} {app.last_name}</p>
-          <p className="text-xs text-zinc-400">{app.major} · {app.grad_date}</p>
+          <p className="text-xs text-zinc-400">
+            {[app.major, app.grad_date, app.gpa && `GPA ${app.gpa}`, app.rushed_prior && `Rushed prior: ${app.rushed_prior}`]
+              .filter(Boolean)
+              .join(' · ')}
+          </p>
+          {app.email && <p className="text-xs text-zinc-400">{app.email}</p>}
         </td>
         <td className="px-4 py-2">
           <div className="flex flex-wrap items-center gap-1.5">
@@ -251,8 +256,8 @@ function ApplicationAnswers({ app }: { app: RcApplication }) {
     ['Communities / groups', app.q_communities],
     ['Personal or professional goal', app.q_goal],
     ['Why DSP', app.q_why],
-    ['GPA (SVP only)', app.gpa],
-    ['Rushed prior (SVP only)', app.rushed_prior],
+    ['GPA', app.gpa],
+    ['Rushed prior?', app.rushed_prior],
   ]
   return (
     <dl className="grid gap-3 md:grid-cols-2 text-sm">
@@ -337,7 +342,7 @@ function ImportModal({ onClose, onImport }: { onClose: () => void; onImport: (ro
         <p className="text-sm text-zinc-500">
           In Google Sheets: File → Download → Comma Separated Values (.csv), then choose the file here. Columns are
           matched by header text. Include name and email so you can pair applicants to candidates; RC members never
-          see them.
+          see those two.
         </p>
         <label
           onDragOver={(e) => {

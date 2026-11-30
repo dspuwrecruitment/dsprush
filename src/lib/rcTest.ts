@@ -51,7 +51,7 @@ export const EMPTY_RC_DATA: RcData = { members: [], applications: [], conflicts:
 
 // What RC members are allowed to fetch: no name, no email.
 export const ANON_APPLICATION_COLUMNS =
-  'id, code, year_in_school, grad_date, major, involvements, q_communities, q_goal, q_why'
+  'id, code, year_in_school, grad_date, major, gpa, rushed_prior, involvements, q_communities, q_goal, q_why'
 
 function fail(error: { message: string; code?: string } | null, what: string): void {
   if (!error) return
