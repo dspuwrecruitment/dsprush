@@ -23,7 +23,9 @@
   --danger: #9a3b2e;
   --pos: #2f6b4a;
   --dim: rgba(15, 20, 25, 0.5);
-  --heat-l: 86%;
+  --heat-l: 84%;
+  --heat-s: 72%;
+  --heat-dir: 1;
 
   background: var(--bg);
   color: var(--fg);
@@ -51,7 +53,9 @@
   --danger: #e0806f;
   --pos: #6bbf95;
   --dim: rgba(0, 0, 0, 0.62);
-  --heat-l: 30%;
+  --heat-l: 28%;
+  --heat-s: 58%;
+  --heat-dir: -1;
 }
 .dsp *, .dsp *::before, .dsp *::after { box-sizing: border-box; }
 .dsp button { font: inherit; cursor: pointer; }
