@@ -3,8 +3,9 @@ import { PasswordGate } from './components/PasswordGate'
 import { MainApp } from './pages/MainApp'
 import { AdminApp } from './pages/AdminApp'
 import { AdminTestApp } from './pages/AdminTestApp'
+import { DspFrame } from './showcase/DspGate'
 import { ShowcaseInterviewRoute, ShowcasePicker, ShowcaseRcRoute } from './pages/ShowcasePicker'
-import { APP_PASSWORD, ADMIN_PASSWORD, isAppUnlocked, unlockApp, isAdminUnlocked, unlockAdmin, DEMO_PASSWORD, isDemoUnlocked, unlockDemo } from './lib/auth'
+import { APP_PASSWORD, ADMIN_PASSWORD, isAppUnlocked, unlockApp, isAdminUnlocked, unlockAdmin } from './lib/auth'
 
 export default function App() {
   return (
@@ -44,40 +45,10 @@ export default function App() {
           ['/showcase', <ShowcasePicker />],
           ['/rc-test', <ShowcaseRcRoute />],
           ['/interview-test', <ShowcaseInterviewRoute />],
+          ['/admin-test', <AdminTestApp />],
         ].map(([path, page]) => (
-          <Route
-            key={path as string}
-            path={path as string}
-            element={
-              <PasswordGate
-                key={`gate-${path as string}`}
-                title="Recruitment Preview"
-                subtitle="Preview access only"
-                correctPassword={DEMO_PASSWORD}
-                background="bg-black"
-                isUnlocked={isDemoUnlocked}
-                onUnlock={unlockDemo}
-              >
-                {page as React.ReactNode}
-              </PasswordGate>
-            }
-          />
+          <Route key={path as string} path={path as string} element={<DspFrame>{page as React.ReactNode}</DspFrame>} />
         ))}
-        <Route
-          path="/admin-test"
-          element={
-            <PasswordGate
-              key="admin-test-gate"
-              title="Test SVP View"
-              subtitle="Test access only"
-              correctPassword={DEMO_PASSWORD}
-              isUnlocked={isDemoUnlocked}
-              onUnlock={unlockDemo}
-            >
-              <AdminTestApp />
-            </PasswordGate>
-          }
-        />
       </Routes>
     </HashRouter>
   )

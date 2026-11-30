@@ -73,15 +73,15 @@ export function TestRankingsTab({
           <thead>
             <tr className="border-b border-zinc-200 text-center text-zinc-500">
               <th className="px-3 py-2.5 font-medium w-10">#</th>
-              <th className="px-3 py-2.5 font-medium">Name</th>
-              <th className="px-3 py-2.5 font-medium">Grad Date</th>
+              <th className="px-3 py-2.5 font-medium text-left">Name</th>
+              <th className="px-3 py-2.5 font-medium text-left">Grad Date</th>
               <th className="px-3 py-2.5 font-medium text-center">Score 1</th>
               <th className="px-3 py-2.5 font-medium text-center">Score 2</th>
               <th className="px-3 py-2.5 font-medium text-center">Score 3</th>
               <th className="px-3 py-2.5 font-medium text-center">APP</th>
-              <th className="px-3 py-2.5 font-medium">Rushed Prior?</th>
+              <th className="px-3 py-2.5 font-medium text-left">Rushed Prior?</th>
               <th className="px-3 py-2.5 font-medium text-center">GPA</th>
-              <th className="px-3 py-2.5 font-medium">Major</th>
+              <th className="px-3 py-2.5 font-medium text-left">Major</th>
               <th className="px-3 py-2.5 font-medium text-center"># Reviews</th>
               <th className="px-3 py-2.5 font-medium text-center">Move</th>
               <th className="px-3 py-2.5" />

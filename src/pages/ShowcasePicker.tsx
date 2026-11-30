@@ -4,8 +4,9 @@ import { fetchCandidates } from '../lib/candidates'
 import { clearInterviews } from '../lib/interviews'
 import { loadRcData, resetRcTestData } from '../lib/rcTest'
 import { seedApplicationsFromCandidates } from '../lib/showcaseSeed'
+import { ThemeToggle } from '../showcase/Theme'
 import { RcApp } from './RcApp'
-import { SearchView } from './SearchView'
+import { ShowcaseCandidates } from '../showcase/ShowcaseCandidates'
 
 const ROLES = [
   { to: '/admin-test', title: 'SVP', blurb: 'Applications, assignments, rankings and holistic review' },
@@ -43,42 +44,56 @@ export function ShowcasePicker() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-black px-6 py-10 safe-top safe-bottom">
-      <div className="w-full max-w-sm flex flex-col gap-6">
-        <div className="text-center">
-          <p className="text-xs font-semibold tracking-widest text-zinc-500 uppercase mb-1">Delta Sigma Pi</p>
-          <h1 className="text-2xl font-bold text-white">DSP Rush</h1>
-          <p className="text-sm text-zinc-400 mt-1">Recruitment preview · pick a role</p>
+    <div style={{ minHeight: '100dvh', display: 'flex', flexDirection: 'column' }}>
+      <div className="d-top" style={{ justifyContent: 'space-between' }}>
+        <span className="d-brand">DSP Rush</span>
+        <div className="d-top-right">
+          <ThemeToggle />
         </div>
+      </div>
+      <div style={{ flex: 1, width: '100%', maxWidth: 520, margin: '0 auto', padding: '56px 24px 40px' }}>
+        <div className="d-lbl">Delta Sigma Pi</div>
+        <h1 style={{ fontSize: 30, fontWeight: 600, marginTop: 8 }}>Recruitment preview</h1>
+        <p className="d-muted" style={{ marginTop: 8, lineHeight: 1.5 }}>
+          Choose a role to see its screens. Everything here runs on a separate test area.
+        </p>
 
-        <div className="flex flex-col gap-3">
+        <div style={{ marginTop: 28, borderTop: '2px solid var(--fg)' }}>
           {ROLES.map((r) => (
-            <Link
-              key={r.to}
-              to={r.to}
-              className="bg-white rounded-xl border border-zinc-200 px-5 py-4 text-left hover:bg-zinc-50 active:bg-zinc-100 transition-colors"
-            >
-              <p className="text-base font-semibold text-zinc-900">{r.title}</p>
-              <p className="text-xs text-zinc-500 mt-0.5">{r.blurb}</p>
+            <Link key={r.to} to={r.to} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, padding: '18px 2px', borderBottom: '1px solid var(--rule)' }}>
+              <span>
+                <span style={{ display: 'block', fontSize: 16, fontWeight: 600 }}>{r.title}</span>
+                <span className="d-muted" style={{ display: 'block', marginTop: 3, fontSize: 12 }}>
+                  {r.blurb}
+                </span>
+              </span>
+              <span className="d-faint" style={{ fontSize: 18 }}>
+                &rsaquo;
+              </span>
             </Link>
           ))}
         </div>
 
-        <div className="flex flex-col items-center gap-2">
-          <div className="flex gap-4">
-            <button disabled={busy} onClick={load} className="text-sm font-medium text-zinc-300 hover:text-white disabled:opacity-50">
+        <div style={{ marginTop: 28 }}>
+          <div className="d-lbl" style={{ marginBottom: 8 }}>
+            Test data
+          </div>
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+            <button className="d-btn" disabled={busy} onClick={load}>
               {busy ? 'Working…' : 'Load candidates'}
             </button>
-            <button disabled={busy} onClick={reset} className="text-sm text-zinc-500 hover:text-zinc-300 disabled:opacity-50">
+            <button className="d-btn" disabled={busy} onClick={reset}>
               Reset
             </button>
           </div>
-          {status && <p className="text-xs text-zinc-400 text-center">{status}</p>}
+          {status && <p className="d-muted" style={{ marginTop: 10, fontSize: 12 }}>{status}</p>}
         </div>
 
-        <Link to="/" className="text-center text-sm text-zinc-500 hover:text-zinc-300">
-          Exit preview
-        </Link>
+        <div style={{ marginTop: 36 }}>
+          <Link to="/" className="d-link">
+            Exit preview
+          </Link>
+        </div>
       </div>
     </div>
   )
@@ -91,15 +106,5 @@ export function ShowcaseRcRoute() {
 
 export function ShowcaseInterviewRoute() {
   const navigate = useNavigate()
-  return (
-    <div className="min-h-screen bg-zinc-50">
-      <SearchView
-        listKey="demo"
-        onSwitchList={() => navigate('/showcase')}
-        filter={null}
-        onClearFilter={() => {}}
-        onCommentSubmitted={() => {}}
-      />
-    </div>
-  )
+  return <ShowcaseCandidates onBack={() => navigate('/showcase')} />
 }

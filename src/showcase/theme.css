@@ -1,0 +1,171 @@
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap');
+
+/*
+ * DSP Rush recruitment design (IBM Plex Sans + Plex Mono). Everything is scoped
+ * under .dsp so the rest of the app is untouched. Square corners, ruled tables,
+ * one navy accent, light and dark themes, no animation.
+ */
+.dsp {
+  --bg: #ffffff;
+  --fg: #0f1419;
+  --muted: #5a6270;
+  --faint: #8a919e;
+  --rule: #d5d9e0;
+  --rule2: #e3e6ec;
+  --raised: #eef1f6;
+  --raised2: #f5f6f9;
+  --accent: #1b2a49;
+  --on-accent: #ffffff;
+  --field: #ffffff;
+  --field-border: #c3c8d1;
+  --gold: #8a5a00;
+  --gold-border: #d9b25e;
+  --danger: #9a3b2e;
+  --pos: #2f6b4a;
+  --dim: rgba(15, 20, 25, 0.5);
+
+  background: var(--bg);
+  color: var(--fg);
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+  min-height: 100dvh;
+  -webkit-font-smoothing: antialiased;
+}
+.dsp[data-theme='dark'] {
+  --bg: #0e1115;
+  --fg: #e8eaee;
+  --muted: #9aa2b0;
+  --faint: #6a7280;
+  --rule: #272c35;
+  --rule2: #232831;
+  --raised: #1a1f27;
+  --raised2: #151a21;
+  --accent: #9db4f0;
+  --on-accent: #0e1115;
+  --field: #12161c;
+  --field-border: #3a414d;
+  --gold: #e0b441;
+  --gold-border: #a98a3d;
+  --danger: #e0806f;
+  --pos: #6bbf95;
+  --dim: rgba(0, 0, 0, 0.62);
+}
+.dsp *, .dsp *::before, .dsp *::after { box-sizing: border-box; }
+.dsp button { font: inherit; cursor: pointer; }
+.dsp a { color: inherit; text-decoration: none; }
+.dsp h1, .dsp h2, .dsp h3 { letter-spacing: -0.02em; margin: 0; }
+.dsp :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.dsp input, .dsp textarea, .dsp select { font: inherit; color: var(--fg); background: var(--field); border: 1px solid var(--field-border); border-radius: 0; }
+.dsp input:focus, .dsp textarea:focus, .dsp select:focus { outline: 2px solid var(--accent); outline-offset: -1px; box-shadow: none; }
+.dsp input::placeholder, .dsp textarea::placeholder { color: var(--faint); }
+.dsp .font-mono, .dsp .d-mono { font-family: 'IBM Plex Mono', ui-monospace, monospace; }
+
+/* ---------- Building blocks ---------- */
+.d-lbl { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.d-muted { color: var(--muted); }
+.d-faint { color: var(--faint); }
+.d-num { font-family: 'IBM Plex Mono', monospace; font-variant-numeric: tabular-nums; }
+.d-h1 { font-size: 28px; font-weight: 600; line-height: 1.2; }
+.d-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--field-border); background: var(--bg); color: var(--fg); padding: 7px 14px; font-weight: 500; font-size: 13px; border-radius: 0; white-space: nowrap; }
+.d-btn:hover { background: var(--raised2); }
+.d-btn:disabled { opacity: 0.45; cursor: default; }
+.d-btn.p { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.d-btn.p:hover { opacity: 0.9; }
+.d-btn.sm { padding: 4px 10px; font-size: 12px; }
+.d-link { background: none; border: 0; padding: 0; color: var(--accent); font-size: 12px; }
+.d-link.danger { color: var(--danger); }
+.d-input { height: 36px; padding: 0 12px; }
+.d-tag { font-family: 'IBM Plex Mono', monospace; font-size: 9px; letter-spacing: 0.06em; text-transform: uppercase; border: 1px solid var(--gold-border); color: var(--gold); padding: 1px 5px; font-weight: 500; }
+.d-tag.out { border-color: var(--field-border); color: var(--muted); }
+.d-chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--rule); background: var(--raised2); padding: 2px 8px; font-size: 12px; color: var(--fg); }
+.d-chip button { background: none; border: 0; color: var(--faint); padding: 0; }
+.d-chip button:hover { color: var(--danger); }
+.d-sel { display: inline-block; width: 13px; height: 13px; border: 1px solid var(--faint); background: var(--bg); }
+.d-sel.on { background: var(--accent); border-color: var(--accent); }
+.d-segs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
+.d-seg { height: 40px; border: 1px solid var(--field-border); background: var(--bg); color: var(--fg); font-weight: 500; margin-left: -1px; }
+.d-seg:first-child { margin-left: 0; }
+.d-seg[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.d-seg.num { font-family: 'IBM Plex Mono', monospace; font-size: 15px; }
+
+/* ---------- Page chrome ---------- */
+.d-top { display: flex; align-items: center; gap: 16px 28px; flex-wrap: wrap; padding: 0 56px; min-height: 60px; border-bottom: 1px solid var(--rule); }
+.d-brand { display: flex; align-items: center; gap: 12px; font-size: 17px; font-weight: 600; letter-spacing: -0.02em; }
+.d-tabs { display: flex; gap: 22px; overflow-x: auto; flex: 1; scrollbar-width: none; }
+.d-tabs::-webkit-scrollbar { display: none; }
+.d-tab { background: none; border: 0; padding: 21px 0 19px; color: var(--muted); font-size: 13px; white-space: nowrap; }
+.d-tab:hover { color: var(--fg); }
+.d-tab.active { color: var(--fg); font-weight: 600; box-shadow: 0 2px 0 var(--accent); }
+.d-top-right { display: flex; align-items: center; gap: 14px; margin-left: auto; }
+.d-page { max-width: 1800px; margin: 0 auto; padding: 26px 56px 48px; }
+.d-pagehead { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; padding-bottom: 16px; }
+@media (max-width: 900px) {
+  .d-top { padding: 0 16px; gap: 0 16px; }
+  .d-tabs { order: 3; flex-basis: 100%; gap: 20px; border-top: 1px solid var(--rule); margin: 0 -16px; padding: 0 16px; }
+  .d-tab { padding: 14px 0 12px; }
+  .d-top-right { height: 52px; }
+  .d-brand { height: 52px; }
+  .d-page { padding: 18px 16px 40px; }
+  .d-h1 { font-size: 24px; }
+}
+
+/* Overlays */
+.d-dim { position: fixed; inset: 0; background: var(--dim); z-index: 50; }
+.d-dialog { position: fixed; z-index: 51; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(520px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow: auto; background: var(--bg); border: 1px solid var(--fg); border-top-width: 3px; }
+.d-panel { position: fixed; z-index: 51; top: 0; right: 0; bottom: 0; width: min(480px, 100%); overflow: auto; background: var(--bg); border-left: 1px solid var(--fg); }
+@media (max-width: 700px) {
+  .d-panel { top: auto; left: 0; width: 100%; max-height: 92dvh; border-left: 0; border-top: 2px solid var(--fg); }
+}
+
+/* Committee review layout */
+.d-rc { display: grid; grid-template-columns: 260px minmax(0, 1fr) 320px; min-height: calc(100dvh - 60px); }
+.d-rc > * { min-width: 0; }
+
+/* Candidate grid */
+.d-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.d-card { border: 1px solid var(--rule); background: var(--bg); padding: 14px 8px 10px; text-align: center; color: var(--fg); }
+.d-card:hover { background: var(--raised2); }
+.d-avatar { width: 56px; height: 56px; margin: 0 auto; border: 1px solid var(--field-border); background: var(--raised); display: flex; align-items: center; justify-content: center; font-family: 'IBM Plex Mono', monospace; color: var(--muted); overflow: hidden; }
+.d-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+/* ---------- Existing SVP tabs: map the old utility colors onto the tokens ---------- */
+.dsp .bg-white { background-color: var(--bg); }
+.dsp .bg-zinc-50, .dsp .bg-zinc-50\/60 { background-color: var(--raised2); }
+.dsp .bg-zinc-100 { background-color: var(--raised); }
+.dsp .bg-zinc-200 { background-color: var(--rule); }
+.dsp .bg-indigo-50, .dsp .bg-indigo-50\/40 { background-color: var(--raised); }
+.dsp .bg-amber-50, .dsp .bg-amber-100 { background-color: transparent; }
+.dsp .bg-red-50 { background-color: var(--raised2); }
+.dsp .bg-indigo-600 { background-color: var(--accent); }
+.dsp .bg-black\/60 { background-color: var(--dim); }
+.dsp .hover\:bg-zinc-50:hover, .dsp .hover\:bg-zinc-100:hover { background-color: var(--raised2); }
+.dsp .hover\:bg-indigo-700:hover { background-color: var(--accent); opacity: 0.9; }
+.dsp .hover\:bg-red-50:hover { background-color: var(--raised2); }
+.dsp .text-zinc-400, .dsp .text-zinc-500 { color: var(--faint); }
+.dsp .text-zinc-600 { color: var(--muted); }
+.dsp .text-zinc-700, .dsp .text-zinc-800, .dsp .text-zinc-900 { color: var(--fg); }
+.dsp .text-indigo-600, .dsp .text-indigo-700 { color: var(--accent); }
+.dsp .hover\:text-indigo-700:hover { color: var(--accent); }
+.dsp .text-red-500, .dsp .text-red-600, .dsp .hover\:text-red-500:hover { color: var(--danger); }
+.dsp .text-amber-600, .dsp .text-amber-700 { color: var(--gold); }
+.dsp .text-emerald-700 { color: var(--pos); }
+.dsp .text-white { color: var(--on-accent); }
+.dsp .border-zinc-50, .dsp .border-zinc-100 { border-color: var(--rule2); }
+.dsp .border-zinc-200, .dsp .border-indigo-100 { border-color: var(--rule); }
+.dsp .border-zinc-300, .dsp .border-zinc-400 { border-color: var(--field-border); }
+.dsp .border-red-200, .dsp .border-red-400 { border-color: var(--danger); }
+.dsp .border-amber-200 { border-color: var(--gold-border); }
+.dsp .divide-zinc-100 > :not(:last-child) { border-color: var(--rule2); }
+.dsp .rounded, .dsp .rounded-lg, .dsp .rounded-xl, .dsp .rounded-full { border-radius: 0; }
+.dsp .shadow-lg { box-shadow: none; }
+.dsp .focus\:ring-2:focus { --tw-ring-shadow: 0 0 #0000; box-shadow: none; }
+
+.dsp table { border-collapse: collapse; }
+.dsp th { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); font-weight: 500; padding: 9px 12px; border-top: 2px solid var(--fg); border-bottom: 1px solid var(--fg); }
+.dsp td { border-color: var(--rule2); }
+.dsp .overflow-x-auto { border-width: 0; background: transparent; }
+.dsp .overflow-x-auto > table > thead > tr { border-bottom-width: 0; }
+.dsp tr.cursor-pointer:hover > td { background-color: var(--raised2); }
+.dsp input[type='checkbox'] { accent-color: var(--accent); }
+.dsp .fixed .bg-white { border: 1px solid var(--fg); border-top-width: 3px; }

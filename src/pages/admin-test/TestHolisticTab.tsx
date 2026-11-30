@@ -135,8 +135,8 @@ export function TestHolisticTab({ candidates, rc, reloadRc }: { candidates: Cand
         <table className="w-full text-sm whitespace-nowrap">
           <thead>
             <tr className="border-b border-zinc-200 text-center text-zinc-500">
-              <th className="px-3 py-2.5 font-medium">Name</th>
-              <th className="px-3 py-2.5 font-medium">Grad Date</th>
+              <th className="px-3 py-2.5 font-medium text-left">Name</th>
+              <th className="px-3 py-2.5 font-medium text-left">Grad Date</th>
               <th className="px-3 py-2.5 font-medium text-center">Contribution</th>
               <th className="px-3 py-2.5 font-medium text-center">Collaboration</th>
               <th className="px-3 py-2.5 font-medium text-center">Answer Quality</th>
@@ -145,9 +145,9 @@ export function TestHolisticTab({ candidates, rc, reloadRc }: { candidates: Cand
               <th className="px-3 py-2.5 font-medium text-center">INTERVIEW</th>
               <th className="px-3 py-2.5 font-medium text-center">APP</th>
               <th className="px-3 py-2.5 font-medium text-center">Attendance</th>
-              <th className="px-3 py-2.5 font-medium">Rushed Prior?</th>
+              <th className="px-3 py-2.5 font-medium text-left">Rushed Prior?</th>
               <th className="px-3 py-2.5 font-medium text-center">GPA</th>
-              <th className="px-3 py-2.5 font-medium">Major</th>
+              <th className="px-3 py-2.5 font-medium text-left">Major</th>
               <th className="px-3 py-2.5 font-medium text-center"># Int.</th>
               <th className="px-3 py-2.5 font-medium text-center">Move</th>
             </tr>
