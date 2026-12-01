@@ -33,7 +33,7 @@ export type InterviewInput = Omit<Interview, 'id' | 'created_at'>
 
 function fail(error: { message: string; code?: string } | null, what: string): void {
   if (!error) return
-  const missing = error.code === '42P01' || error.code === 'PGRST205' || /rctest_interviews/.test(error.message)
+  const missing = error.code === '42P01' || error.code === 'PGRST205'
   throw new Error(
     missing
       ? 'The rctest_interviews table does not exist yet. Run supabase/migrations/0006_interviews_test.sql in the Supabase SQL editor.'
