@@ -23,9 +23,9 @@
   --danger: #9a3b2e;
   --pos: #2f6b4a;
   --dim: rgba(15, 20, 25, 0.5);
-  --heat-l: 84%;
-  --heat-s: 72%;
-  --heat-dir: 1;
+  --heat-red: #f2a39a;
+  --heat-yellow: #f5dc7e;
+  --heat-green: #86d197;
 
   background: var(--bg);
   color: var(--fg);
@@ -53,9 +53,9 @@
   --danger: #e0806f;
   --pos: #6bbf95;
   --dim: rgba(0, 0, 0, 0.62);
-  --heat-l: 28%;
-  --heat-s: 58%;
-  --heat-dir: -1;
+  --heat-red: #7d2b25;
+  --heat-yellow: #6e5c12;
+  --heat-green: #1f6e3d;
 }
 .dsp *, .dsp *::before, .dsp *::after { box-sizing: border-box; }
 .dsp button { font: inherit; cursor: pointer; }
