@@ -41,12 +41,12 @@ export function TestRankingsTab({
 
   const [expanded, setExpanded] = useState<string | null>(null)
   const byScore = useMemo(() => buildRankings(data), [data])
-  const { rows, droppedRows } = useMemo(() => {
+  const { rows, droppedRows, lineAt } = useMemo(() => {
     const byId = new Map(byScore.map((r) => [r.application.id, r]))
-    const { order, dropped } = applyMoves(byScore.map((r) => r.application.id), board.moves)
+    const { order, dropped, cut: lineAt } = applyMoves(byScore.map((r) => r.application.id), board.moves, board.cut)
     const pick = (ids: string[]) => ids.map((id) => byId.get(id)).filter((r): r is NonNullable<typeof r> => !!r)
-    return { rows: pick(order), droppedRows: pick(dropped) }
-  }, [byScore, board.moves])
+    return { rows: pick(order), droppedRows: pick(dropped), lineAt }
+  }, [byScore, board.moves, board.cut])
   const all = [...rows, ...droppedRows]
   const scoredCount = rows.filter((r) => r.average != null).length
   const movedIds = new Set(board.moves.map((m) => m.subject_key))
@@ -56,7 +56,7 @@ export function TestRankingsTab({
       <div className="flex items-center justify-between gap-3 flex-wrap mb-1">
         <h2 className="text-lg font-semibold text-zinc-900">App Rankings</h2>
         <div className="flex items-center gap-4 flex-wrap">
-          <CutLineInput value={board.cut} onChange={board.setCut} />
+          <CutLineInput value={lineAt} onChange={(n) => board.setCut(n - (lineAt - board.cut))} />
           <button disabled={busy} onClick={mock} className="px-3.5 py-2 rounded-lg border border-zinc-300 bg-white text-sm font-medium text-zinc-700 hover:bg-zinc-50 disabled:opacity-50">
             {busy ? 'Working…' : 'Mock Data'}
           </button>
@@ -93,7 +93,7 @@ export function TestRankingsTab({
               const a = r.application
               const grad = [a.grad_date, a.year_in_school && `(${a.year_in_school})`].filter(Boolean).join(' ')
               const name = `${a.first_name} ${a.last_name}`.trim() || a.code
-              const below = !isOut && i >= board.cut
+              const below = !isOut && i >= lineAt
               return (
                 <Fragment key={a.id}>
                   {i === rows.length && droppedRows.length > 0 && <OutRow colSpan={13} />}
@@ -160,7 +160,7 @@ export function TestRankingsTab({
                       </td>
                     </tr>
                   )}
-                  {!isOut && i === board.cut - 1 && i < rows.length - 1 && <CutLineRow colSpan={13} cut={board.cut} />}
+                  {!isOut && i === lineAt - 1 && i < rows.length - 1 && <CutLineRow colSpan={13} cut={lineAt} />}
                 </Fragment>
               )
             })}

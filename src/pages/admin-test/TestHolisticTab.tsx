@@ -58,12 +58,12 @@ export function TestHolisticTab({ candidates, rc, reloadRc }: { candidates: Cand
   }, [candidates, interviews, rc, match])
 
   // Score order first, then the SVP's manual moves on top.
-  const { rows, droppedRows } = useMemo(() => {
+  const { rows, droppedRows, lineAt } = useMemo(() => {
     const byId = new Map(scored.map((r) => [r.c.id, r]))
-    const { order, dropped } = applyMoves(scored.map((r) => r.c.id), board.moves)
+    const { order, dropped, cut: lineAt } = applyMoves(scored.map((r) => r.c.id), board.moves, board.cut)
     const pick = (ids: string[]) => ids.map((id) => byId.get(id)).filter((r): r is NonNullable<typeof r> => !!r)
-    return { rows: pick(order), droppedRows: pick(dropped) }
-  }, [scored, board.moves])
+    return { rows: pick(order), droppedRows: pick(dropped), lineAt }
+  }, [scored, board.moves, board.cut])
   const all = [...rows, ...droppedRows]
   const movedIds = new Set(board.moves.map((m) => m.subject_key))
   const nameOf = (board_: 'app' | 'holistic', key: string) => {
@@ -91,7 +91,7 @@ export function TestHolisticTab({ candidates, rc, reloadRc }: { candidates: Cand
       <div className="flex items-center justify-between gap-3 flex-wrap mb-1">
         <h2 className="text-lg font-semibold text-zinc-900">Holistic Review</h2>
         <div className="flex items-center gap-4 flex-wrap">
-          <CutLineInput value={board.cut} onChange={board.setCut} />
+          <CutLineInput value={lineAt} onChange={(n) => board.setCut(n - (lineAt - board.cut))} />
           <button
             disabled={busy}
             onClick={() =>
@@ -158,7 +158,7 @@ export function TestHolisticTab({ candidates, rc, reloadRc }: { candidates: Cand
               return (
               <Fragment key={c.id}>
                 {i === rows.length && droppedRows.length > 0 && <OutRow colSpan={15} />}
-                <tr onClick={() => setExpanded(expanded === c.id ? null : c.id)} className={`border-b border-zinc-50 cursor-pointer hover:bg-zinc-50 ${isOut ? 'bg-zinc-50 opacity-60' : i >= board.cut ? 'opacity-70' : ''}`}>
+                <tr onClick={() => setExpanded(expanded === c.id ? null : c.id)} className={`border-b border-zinc-50 cursor-pointer hover:bg-zinc-50 ${isOut ? 'bg-zinc-50 opacity-60' : i >= lineAt ? 'opacity-70' : ''}`}>
                   <td className="px-3 py-2 font-semibold text-zinc-900">
                     <span className="mr-2 text-xs font-normal text-zinc-400">{isOut ? '—' : i + 1}</span>
                     {c.first_name} {c.last_name}
@@ -220,7 +220,7 @@ export function TestHolisticTab({ candidates, rc, reloadRc }: { candidates: Cand
                     </td>
                   </tr>
                 )}
-                {!isOut && i === board.cut - 1 && i < rows.length - 1 && <CutLineRow colSpan={15} cut={board.cut} />}
+                {!isOut && i === lineAt - 1 && i < rows.length - 1 && <CutLineRow colSpan={15} cut={lineAt} />}
               </Fragment>
               )
             })}

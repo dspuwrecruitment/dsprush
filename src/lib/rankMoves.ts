@@ -59,12 +59,13 @@ export async function saveCut(board: Board, n: number): Promise<void> {
 
 /**
  * Replay the move log on top of the score order. "Up" swaps a person with the
- * one above them. "Down" takes them out of the ranking entirely: they go to a
+ * one above them, except the first person under the cut line, who joins the top group as its last spot and pushes the line down by one. "Down" takes them out of the ranking entirely: they go to a
  * separate Moved Down list and are never compared with the people near them.
  * Replaying (instead of storing positions) means the log is also the audit trail.
  */
-export function applyMoves(order: string[], moves: RankMove[]): { order: string[]; dropped: string[] } {
+export function applyMoves(order: string[], moves: RankMove[], cut: number): { order: string[]; dropped: string[]; cut: number } {
   const out = [...order]
+  let line = cut
   const dropped: string[] = []
   for (const m of moves) {
     if (dropped.includes(m.subject_key)) continue
@@ -76,9 +77,14 @@ export function applyMoves(order: string[], moves: RankMove[]): { order: string[
       continue
     }
     if (i === 0) continue
+    // First person under the cut line moving up joins the list as the new last spot above it (31 if 30 are above); nobody is bumped.
+    if (i === line) {
+      line++
+      continue
+    }
     ;[out[i], out[i - 1]] = [out[i - 1], out[i]]
   }
-  return { order: out, dropped }
+  return { order: out, dropped, cut: line }
 }
 
 /** Test-only: wipe every move, note and saved cut line. */
