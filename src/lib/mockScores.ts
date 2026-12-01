@@ -1,5 +1,5 @@
 import { loadInterviews, submitInterviews, type InterviewInput } from './interviews'
-import { planAssignments, replaceAssignments, saveReviews, REVIEWS_PER_APPLICATION, type RcData } from './rcTest'
+import { addMember, planAssignments, replaceAssignments, saveReviews, REVIEWS_PER_APPLICATION, type RcData } from './rcTest'
 import type { Candidate } from './types'
 
 const clamp = (n: number) => Math.min(5, Math.max(1, Math.round(n)))
@@ -10,6 +10,14 @@ const clamp = (n: number) => Math.min(5, Math.max(1, Math.round(n)))
  */
 export async function mockAllScores(rc: RcData, candidates: Candidate[]): Promise<string> {
   let appScores = 0
+  let addedMembers = 0
+  if (rc.applications.length && !rc.members.length) {
+    // Mock data needs reviewers; create a few test committee members.
+    const made = []
+    for (const n of ['Mock Reviewer 1', 'Mock Reviewer 2', 'Mock Reviewer 3', 'Mock Reviewer 4', 'Mock Reviewer 5', 'Mock Reviewer 6']) made.push(await addMember(n))
+    rc = { ...rc, members: made }
+    addedMembers = made.length
+  }
   if (rc.applications.length && rc.members.length) {
     // Plan as if every current assignment is locked in, so we only add missing reviewers.
     const plan = planAssignments({ ...rc, reviews: rc.assignments.map((a) => ({ ...a, rating: null, note: '' })) })
@@ -47,6 +55,6 @@ export async function mockAllScores(rc: RcData, candidates: Candidate[]): Promis
   }
   if (inputs.length) await submitInterviews(inputs)
 
-  const skipped = !rc.members.length && rc.applications.length ? ' Add RC members first to mock application scores.' : ''
+  const skipped = !rc.applications.length ? ' No applications loaded yet; import or load candidates first.' : addedMembers ? ` Created ${addedMembers} mock reviewers.` : ''
   return `Added ${appScores} application scores and ${inputs.length} interviews.${skipped}`
 }
