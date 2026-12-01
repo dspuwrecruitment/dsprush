@@ -80,3 +80,11 @@ export function applyMoves(order: string[], moves: RankMove[]): { order: string[
   }
   return { order: out, dropped }
 }
+
+/** Test-only: wipe every move, note and saved cut line. */
+export async function clearMovesAndCuts(): Promise<void> {
+  const a = await supabase.from('rctest_rank_moves').delete().not('id', 'is', null)
+  fail(a.error, 'Clear moves failed')
+  const b = await supabase.from('rctest_settings').delete().not('key', 'is', null)
+  fail(b.error, 'Clear settings failed')
+}

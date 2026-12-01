@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { fetchCandidates } from '../lib/candidates'
 import { clearInterviews } from '../lib/interviews'
 import { loadRcData, resetRcTestData } from '../lib/rcTest'
+import { clearMovesAndCuts } from '../lib/rankMoves'
 import { seedApplicationsFromCandidates } from '../lib/showcaseSeed'
 import { ThemeToggle } from '../showcase/Theme'
 import { RcApp } from './RcApp'
@@ -31,11 +32,12 @@ export function ShowcasePicker() {
   }
 
   async function reset() {
-    if (!confirm('Clear all test applications, reviewers, scores and interviews? Your real candidates are not touched.')) return
+    if (!confirm('Clear all test applications, reviewers, scores, interviews, moves and cut lines? Your real candidates are not touched.')) return
     setBusy(true)
     try {
       await resetRcTestData()
       await clearInterviews()
+      await clearMovesAndCuts()
       setStatus('Test data cleared.')
     } catch (e) {
       setStatus(e instanceof Error ? e.message : 'Something went wrong')
