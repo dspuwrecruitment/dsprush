@@ -4,6 +4,7 @@ import { classStanding, gradLabel } from '../lib/classStanding'
 import { fetchCandidates } from '../lib/candidates'
 import { INTERVIEW_AREAS, INTERVIEW_TYPES, submitInterview, type InterviewType } from '../lib/interviews'
 import { photoSrc } from '../lib/photo'
+import { SHOWCASE_COMMENT_TAG } from '../lib/featureFlags'
 import { supabase } from '../lib/supabase'
 import { SENTIMENTS, type Candidate, type Sentiment, type Submitter } from '../lib/types'
 import { ThemeProvider, ThemeToggle } from './Theme'
@@ -318,7 +319,7 @@ function CommentForm({ candidate, onCancel, onDone }: { candidate: Candidate; on
       candidate_id: candidate.id,
       submitter_id: submitterId,
       sentiment,
-      comment_text: text.trim(),
+      comment_text: SHOWCASE_COMMENT_TAG + text.trim(),
       knows_outside_rush: knowsOutsideRush,
       was_coffee_chat: wasCoffeeChat,
     })

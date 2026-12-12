@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type Dispatch, type SetStateAction } from 'react'
 import { supabase } from '../../lib/supabase'
+import { SHOWCASE_COMMENT_TAG } from '../../lib/featureFlags'
 import type { DemoComment, DemoSubmitter } from '../../lib/demoAdminData'
 import { SENTIMENT_COLORS, SENTIMENTS, type Candidate, type CommentWithRelations } from '../../lib/types'
 
@@ -20,7 +21,7 @@ export function TestCommentsTab({ comments, setComments, candidates, submitters 
       .from('comments')
       .select('*, candidates(id, first_name, last_name), submitters(id, name)')
       .order('created_at', { ascending: false })
-      .then(({ data }) => setReal((data as CommentWithRelations[]) ?? []))
+      .then(({ data }) => setReal(((data as CommentWithRelations[]) ?? []).filter((r) => r.comment_text.startsWith(SHOWCASE_COMMENT_TAG))))
   }, [])
 
   async function remove(id: string) {
@@ -37,7 +38,7 @@ export function TestCommentsTab({ comments, setComments, candidates, submitters 
       candidateId: r.candidate_id,
       submitterId: r.submitter_id,
       sentiment: r.sentiment,
-      text: r.comment_text,
+      text: r.comment_text.slice(SHOWCASE_COMMENT_TAG.length),
       createdAt: r.created_at,
     }))
     const realById = new Map(real.map((r) => [r.id, r]))
