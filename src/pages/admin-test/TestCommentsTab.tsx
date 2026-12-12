@@ -1,6 +1,7 @@
-import { useMemo, useState, type Dispatch, type SetStateAction } from 'react'
+import { useEffect, useMemo, useState, type Dispatch, type SetStateAction } from 'react'
+import { supabase } from '../../lib/supabase'
 import type { DemoComment, DemoSubmitter } from '../../lib/demoAdminData'
-import { SENTIMENT_COLORS, SENTIMENTS, type Candidate } from '../../lib/types'
+import { SENTIMENT_COLORS, SENTIMENTS, type Candidate, type CommentWithRelations } from '../../lib/types'
 
 interface Props {
   comments: DemoComment[]
@@ -11,22 +12,53 @@ interface Props {
 
 export function TestCommentsTab({ comments, setComments, candidates, submitters }: Props) {
   const [query, setQuery] = useState('')
+  // Comments submitted from the showcase candidates tab live in the real comments table.
+  const [real, setReal] = useState<CommentWithRelations[]>([])
+
+  useEffect(() => {
+    supabase
+      .from('comments')
+      .select('*, candidates(id, first_name, last_name), submitters(id, name)')
+      .order('created_at', { ascending: false })
+      .then(({ data }) => setReal((data as CommentWithRelations[]) ?? []))
+  }, [])
+
+  async function remove(id: string) {
+    if (real.some((r) => r.id === id)) {
+      const { error } = await supabase.from('comments').delete().eq('id', id)
+      if (!error) setReal((prev) => prev.filter((r) => r.id !== id))
+    } else setComments((prev) => prev.filter((x) => x.id !== id))
+  }
 
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase()
-    return comments
+    const fromDb: DemoComment[] = real.map((r) => ({
+      id: r.id,
+      candidateId: r.candidate_id,
+      submitterId: r.submitter_id,
+      sentiment: r.sentiment,
+      text: r.comment_text,
+      createdAt: r.created_at,
+    }))
+    const realById = new Map(real.map((r) => [r.id, r]))
+    return [...fromDb, ...comments]
       .map((c) => {
+        const r = realById.get(c.id)
         const cand = candidates.find((x) => x.id === c.candidateId)
         const sub = submitters.find((x) => x.id === c.submitterId)
-        return { c, candidate: cand ? `${cand.first_name} ${cand.last_name}` : 'Unknown', submitter: sub?.name ?? 'Unknown' }
+        return {
+          c,
+          candidate: r?.candidates ? `${r.candidates.first_name} ${r.candidates.last_name}` : cand ? `${cand.first_name} ${cand.last_name}` : 'Unknown',
+          submitter: r?.submitters?.name ?? sub?.name ?? 'Unknown',
+        }
       })
       .filter((r) => !q || `${r.candidate} ${r.submitter} ${r.c.text}`.toLowerCase().includes(q))
       .sort((a, b) => b.c.createdAt.localeCompare(a.c.createdAt))
-  }, [comments, candidates, submitters, query])
+  }, [comments, real, candidates, submitters, query])
 
   return (
     <div>
-      <h2 className="text-lg font-semibold text-zinc-900 mb-4">Test Comments ({comments.length})</h2>
+      <h2 className="text-lg font-semibold text-zinc-900 mb-4">Test Comments ({rows.length})</h2>
       <input
         value={query}
         onChange={(e) => setQuery(e.target.value)}
@@ -47,7 +79,7 @@ export function TestCommentsTab({ comments, setComments, candidates, submitters 
                 <p className="text-xs text-zinc-400">
                   {submitter} · {new Date(c.createdAt).toLocaleDateString()}
                 </p>
-                <button onClick={() => setComments((prev) => prev.filter((x) => x.id !== c.id))} className="text-xs text-red-500">
+                <button onClick={() => remove(c.id)} className="text-xs text-red-500">
                   Delete
                 </button>
               </div>
