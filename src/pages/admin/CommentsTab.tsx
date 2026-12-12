@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { supabase } from '../../lib/supabase'
 import { SENTIMENT_COLORS, SENTIMENTS, type CommentWithRelations, type Sentiment } from '../../lib/types'
+import { ANONYMIZE_COMMENT_NAMES } from '../../lib/featureFlags'
 import { copyCommentsForSheets, downloadCommentsCsv } from '../../lib/commentExport'
 
 const SENTIMENT_RANK: Record<Sentiment, number> = {
@@ -46,7 +47,7 @@ export function CommentsTab() {
     const q = query.trim().toLowerCase()
     if (!q) return comments
     return comments.filter((c) => {
-      const candidateName = c.candidates ? `${c.candidates.first_name} ${c.candidates.last_name}` : ''
+      const candidateName = c.candidates && !ANONYMIZE_COMMENT_NAMES ? `${c.candidates.first_name} ${c.candidates.last_name}` : ''
       const submitterName = c.submitters?.name ?? ''
       return (
         candidateName.toLowerCase().includes(q) ||
@@ -121,7 +122,7 @@ export function CommentsTab() {
       <input
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        placeholder="Search by candidate, submitter, or text…"
+        placeholder={ANONYMIZE_COMMENT_NAMES ? 'Search by submitter or text…' : 'Search by candidate, submitter, or text…'}
         className="w-full max-w-sm rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm mb-4 outline-none focus:ring-2 focus:ring-indigo-500"
       />
 
@@ -135,7 +136,7 @@ export function CommentsTab() {
               <div key={key}>
                 <div className="flex items-baseline gap-2 mb-1.5">
                   <h3 className="text-sm font-semibold text-zinc-900">
-                    {g.candidate ? `${g.candidate.first_name} ${g.candidate.last_name}` : 'Unknown candidate'}
+                    {g.candidate ? (ANONYMIZE_COMMENT_NAMES ? 'Anonymous Applicant' : `${g.candidate.first_name} ${g.candidate.last_name}`) : 'Unknown candidate'}
                   </h3>
                   <span className="text-xs text-zinc-400">
                     {g.comments.length} comment{g.comments.length === 1 ? '' : 's'}
