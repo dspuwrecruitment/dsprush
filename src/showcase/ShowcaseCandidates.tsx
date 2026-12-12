@@ -4,7 +4,8 @@ import { classStanding, gradLabel } from '../lib/classStanding'
 import { fetchCandidates } from '../lib/candidates'
 import { INTERVIEW_AREAS, INTERVIEW_TYPES, submitInterview, type InterviewType } from '../lib/interviews'
 import { photoSrc } from '../lib/photo'
-import type { Candidate } from '../lib/types'
+import { supabase } from '../lib/supabase'
+import { SENTIMENTS, type Candidate, type Sentiment, type Submitter } from '../lib/types'
 import { ThemeProvider, ThemeToggle } from './Theme'
 
 const NAME_KEY = 'dsprush_interviewer_name'
@@ -97,19 +98,19 @@ export function ShowcaseCandidates({ onBack }: { onBack: () => void }) {
 }
 
 function Profile({ candidate: c, onClose }: { candidate: Candidate; onClose: () => void }) {
-  const [mode, setMode] = useState<'view' | 'form' | 'done'>('view')
+  const [mode, setMode] = useState<'view' | 'form' | 'comment' | 'done' | 'commentDone'>('view')
   return (
     <>
       <div className="d-dim" onMouseDown={onClose} />
       <div className="d-panel" role="dialog" aria-modal="true" aria-label={`${c.first_name} ${c.last_name}`}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 20px', borderBottom: '1px solid var(--rule)' }}>
-          <span className="d-lbl">{mode === 'form' ? 'Interview feedback' : 'Candidate'}</span>
+          <span className="d-lbl">{mode === 'form' ? 'Interview feedback' : mode === 'comment' ? 'Comment' : 'Candidate'}</span>
           <button className="d-link" style={{ color: 'var(--muted)' }} onClick={onClose}>
             CLOSE
           </button>
         </div>
         <div style={{ padding: '24px 24px 28px' }}>
-          {mode !== 'form' && (
+          {mode !== 'form' && mode !== 'comment' && (
             <div style={{ textAlign: 'center' }}>
               <Avatar c={c} size={132} />
               <h2 style={{ fontSize: 22, fontWeight: 600, marginTop: 16 }}>
@@ -135,9 +136,19 @@ function Profile({ candidate: c, onClose }: { candidate: Candidate; onClose: () 
               <button className="d-btn p" style={{ width: '100%', height: 48 }} onClick={() => setMode('form')}>
                 Submit interview feedback
               </button>
-              <div className="d-muted" style={{ marginTop: 10, border: '1px solid var(--rule)', padding: 12, textAlign: 'center', fontSize: 13 }}>
-                Comments are currently closed
-              </div>
+              <button className="d-btn" style={{ width: '100%', height: 48, marginTop: 10 }} onClick={() => setMode('comment')}>
+                Add a comment
+              </button>
+            </div>
+          )}
+          {mode === 'comment' && <CommentForm candidate={c} onCancel={() => setMode('view')} onDone={() => setMode('commentDone')} />}
+          {mode === 'commentDone' && (
+            <div style={{ marginTop: 24, textAlign: 'center' }}>
+              <h3 style={{ fontSize: 18, fontWeight: 600 }}>Comment submitted</h3>
+              <p className="d-muted" style={{ marginTop: 6 }}>Thanks for weighing in on {c.first_name}.</p>
+              <button className="d-btn p" style={{ width: '100%', height: 44, marginTop: 18 }} onClick={onClose}>
+                Done
+              </button>
             </div>
           )}
           {mode === 'form' && <FeedbackForm candidate={c} onCancel={() => setMode('view')} onDone={() => setMode('done')} />}
@@ -262,6 +273,108 @@ function FeedbackForm({ candidate, onCancel, onDone }: { candidate: Candidate; o
         <button className="d-btn p" style={{ flex: 2, height: 46 }} disabled={saving} onClick={submit}>
           {saving ? 'Submitting…' : 'Submit feedback'}
         </button>
+      </div>
+    </div>
+  )
+}
+
+const LAST_SUBMITTER_KEY = 'dsprush_last_submitter_id'
+
+function CommentForm({ candidate, onCancel, onDone }: { candidate: Candidate; onCancel: () => void; onDone: () => void }) {
+  const [submitters, setSubmitters] = useState<Submitter[]>([])
+  const [submitterId, setSubmitterId] = useState('')
+  const [sentiment, setSentiment] = useState<Sentiment | null>(null)
+  const [text, setText] = useState('')
+  const [knowsOutsideRush, setKnowsOutsideRush] = useState(false)
+  const [wasCoffeeChat, setWasCoffeeChat] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    supabase
+      .from('submitters')
+      .select('*')
+      .eq('active', true)
+      .order('name')
+      .then(({ data }) => {
+        setSubmitters(data ?? [])
+        try {
+          const last = localStorage.getItem(LAST_SUBMITTER_KEY)
+          if (last && data?.some((s) => s.id === last)) setSubmitterId(last)
+        } catch {
+          // remembering who you are is a convenience only
+        }
+      })
+  }, [])
+
+  async function submit() {
+    if (!sentiment || !submitterId) {
+      setError('Select who you are and a sentiment before submitting.')
+      return
+    }
+    setSaving(true)
+    setError('')
+    const { error: insertError } = await supabase.from('comments').insert({
+      candidate_id: candidate.id,
+      submitter_id: submitterId,
+      sentiment,
+      comment_text: text.trim(),
+      knows_outside_rush: knowsOutsideRush,
+      was_coffee_chat: wasCoffeeChat,
+    })
+    if (insertError) {
+      setError('Something went wrong. Try again.')
+      setSaving(false)
+      return
+    }
+    try {
+      localStorage.setItem(LAST_SUBMITTER_KEY, submitterId)
+    } catch {
+      // convenience only
+    }
+    onDone()
+  }
+
+  return (
+    <div>
+      <h2 style={{ fontSize: 22, fontWeight: 600 }}>
+        {candidate.first_name} {candidate.last_name}
+      </h2>
+      <div style={{ marginTop: 20, borderTop: '2px solid var(--fg)', paddingTop: 16 }}>
+        <div className="d-lbl" style={{ marginBottom: 7 }}>Sentiment</div>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+          {SENTIMENTS.map((s) => (
+            <button key={s.value} className="d-seg" style={{ flex: '1 1 auto', padding: '0 12px', marginLeft: 0 }} aria-pressed={sentiment === s.value} onClick={() => setSentiment(s.value)}>
+              {s.label}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div style={{ marginTop: 18 }}>
+        <label className="d-lbl" htmlFor="cm-text" style={{ display: 'block', marginBottom: 7 }}>Comment</label>
+        <textarea id="cm-text" rows={4} value={text} onChange={(e) => setText(e.target.value)} placeholder="Share your thoughts..." style={{ width: '100%', padding: '10px 12px', lineHeight: 1.5, resize: 'vertical' }} />
+      </div>
+      <label style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 16, fontSize: 13 }}>
+        <input type="checkbox" checked={knowsOutsideRush} onChange={(e) => setKnowsOutsideRush(e.target.checked)} />
+        Do you know this candidate outside of rush?
+      </label>
+      <label style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 10, fontSize: 13 }}>
+        <input type="checkbox" checked={wasCoffeeChat} onChange={(e) => setWasCoffeeChat(e.target.checked)} />
+        Was this a DSP Coffee Chat?
+      </label>
+      <div style={{ marginTop: 18 }}>
+        <label className="d-lbl" htmlFor="cm-who" style={{ display: 'block', marginBottom: 7 }}>Who is submitting this comment?</label>
+        <select id="cm-who" value={submitterId} onChange={(e) => setSubmitterId(e.target.value)} className="d-input" style={{ width: '100%', height: 44 }}>
+          <option value="">Select your name</option>
+          {submitters.map((s) => (
+            <option key={s.id} value={s.id}>{s.name}</option>
+          ))}
+        </select>
+      </div>
+      {error && <p style={{ color: 'var(--danger)', marginTop: 12 }}>{error}</p>}
+      <div style={{ display: 'flex', gap: 10, marginTop: 20 }}>
+        <button className="d-btn" style={{ flex: 1, height: 46 }} onClick={onCancel}>Cancel</button>
+        <button className="d-btn p" style={{ flex: 2, height: 46 }} disabled={saving} onClick={submit}>{saving ? 'Submitting…' : 'Submit'}</button>
       </div>
     </div>
   )
